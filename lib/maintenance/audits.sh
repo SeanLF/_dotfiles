@@ -14,17 +14,16 @@ source "$(dirname "$(readlink -f "$0")")/common.sh"
 # (its state dir), not just the ones active in this cwd.
 audit_mise_drift() {
   step "mise drift"
-  local tracked drift="" name ver
+  local tracked drift=() name ver
   tracked=$(cat "$HOME/.local/state/mise/tracked-configs"/* 2>/dev/null) || true
   while read -r name ver _; do
     [[ -n "$name" ]] || continue
-    grep -qF "$name" <<<"$tracked" || drift+="  - $name $ver"$'\n'
+    grep -qF "$name" <<<"$tracked" || drift+=("$name $ver")
   done < <(mise ls 2>/dev/null | awk 'NF>0 && NF<3')
-  if [[ -z "$drift" ]]; then
-    ok "all mise installs declared"
+  if ((${#drift[@]})); then
+    warn_list "untracked mise installs (declare in config or uninstall)" "${drift[@]}"
   else
-    warn "untracked mise installs (declare in config or uninstall):"
-    printf '%s' "$drift" >&2
+    ok "all mise installs declared"
   fi
 }
 
@@ -53,7 +52,7 @@ audit_eol() {
 # Binaries no package manager owns are never upgraded; move them under mise or delete them.
 audit_strays() {
   step "Unmanaged binaries"
-  local f strays=""
+  local f strays=()
   for f in "$HOME"/go/bin/* "$HOME"/.cargo/bin/* "$HOME"/.local/bin/*; do
     [[ -e "$f" || -L "$f" ]] || continue
     case $f in
@@ -61,16 +60,15 @@ audit_strays() {
       "$HOME"/.cargo/bin/rustup | "$HOME"/.local/bin/agy* | "$HOME"/.local/bin/kbbl) continue ;;
     esac
     if [[ -L "$f" ]]; then
-      [[ -e "$f" ]] || strays+="  - $f (dangling link)"$'\n'
+      [[ -e "$f" ]] || strays+=("${f/#"$HOME"/\~} (dangling link)")
     else
-      strays+="  - $f"$'\n'
+      strays+=("${f/#"$HOME"/\~}")
     fi
   done
-  if [[ -z "$strays" ]]; then
-    ok "every binary has an owner"
+  if ((${#strays[@]})); then
+    warn_list "unmanaged binaries (add to mise config or delete)" "${strays[@]}"
   else
-    warn "unmanaged binaries (add to mise config or delete):"
-    printf '%s' "$strays" >&2
+    ok "every binary has an owner"
   fi
 }
 

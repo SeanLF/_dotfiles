@@ -32,6 +32,17 @@ warn() {
   failures+=("$1")
 }
 
+# One warning naming every item, so the summary carries the list, not just the header.
+warn_list() { # header item...
+  local header=$1
+  shift
+  echo -e "${yellow}${header}:${reset}" >&2
+  printf '  - %s\n' "$@" >&2
+  local joined
+  joined=$(printf ', %s' "$@")
+  failures+=("$header: ${joined:2}")
+}
+
 try() { "$@" || warn "$* failed"; }
 
 # A pane maintenance opened shows its state in Rex's tab (OSC 7501). In
@@ -45,7 +56,8 @@ report_status() { # state [message] [kind]
 }
 
 # Runs the named functions, then reports: warnings go to $MAINT_WARNINGS, one
-# per line, and the exit status is 1 if there were any.
+# per line, and the exit status is 3 if there were any, so the runner can tell
+# a step that warned from one that crashed.
 run_listed() {
   report_status working "${*//step_/}"
   local fn
@@ -54,7 +66,7 @@ run_listed() {
   if ((${#failures[@]})); then
     if [[ -n "${MAINT_WARNINGS:-}" ]]; then printf '%s\n' "${failures[@]}" >>"$MAINT_WARNINGS"; fi
     report_status error "${#failures[@]} warning(s)"
-    exit 1
+    exit 3
   fi
   report_status "done"
 }

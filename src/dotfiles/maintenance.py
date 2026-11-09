@@ -80,6 +80,8 @@ CHECKS["advisory_db"] = []
 CHECKS["advisories"] = [*GRAPH, "advisory_db"]
 NODES = {**GRAPH, **CHECKS}
 LANES = 4
+# common.sh's run_listed exits with this when its warnings are already written.
+WARNED = 3
 TTY = sys.stdout.isatty()
 console = Console(highlight=False)
 
@@ -159,7 +161,7 @@ def run(check, run_dir):
         )
     else:
         workers = Background(LANES)
-    pending, rank = set(NODES), waited_on(NODES)
+    pending, rank, crashed = set(NODES), waited_on(NODES), []
     with Live(board, console=console, refresh_per_second=8) if TTY else nullcontext():
         while pending or "running" in board.state.values():
             # The most-awaited first (brew update, mise), so a worker never holds
@@ -178,6 +180,8 @@ def run(check, run_dir):
                 board.set(node, "running")
             for node, code in workers.finished():
                 board.set(node, "done" if code == 0 else "failed")
+                if code not in (0, WARNED):
+                    crashed.append(node)
                 if not TTY:
                     print(
                         f"{'✓' if code == 0 else '✗'} {label(node)} {board.secs[node]}s",
@@ -187,8 +191,7 @@ def run(check, run_dir):
                 workers.retire_idle()
             time.sleep(0.1)
     workers.close()
-    failed = [n for n in NODES if board.state[n] == "failed"]
-    return read_scan(run_dir), failed
+    return read_scan(run_dir), crashed
 
 
 def snapshot():
@@ -274,7 +277,7 @@ def maintain(check):
     for old in sorted(RUNS.iterdir())[:-30]:
         shutil.rmtree(old)
     before = None if check else snapshot()
-    scan, failed = run(check, run_dir)
+    scan, crashed = run(check, run_dir)
     report, alerts, scan_error = (
         scan.get("report"),
         scan.get("alerts", []),
@@ -291,7 +294,7 @@ def maintain(check):
     if scan_error:
         warnings.append(scan_error)
     # A step can fail without a warn() (set -e, a crash): it still counts.
-    warnings += [f"{label(n)} failed; log: {log_of(run_dir, n)}" for n in failed]
+    warnings += [f"{label(n)} failed; log: {log_of(run_dir, n)}" for n in crashed]
     summarize(started, changes, majors, warnings, alerts, report)
     console.print(f"[dim]logs: {run_dir}[/]")
     if not check:
