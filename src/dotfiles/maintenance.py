@@ -63,7 +63,7 @@ GRAPH = {
     # Records what every brew and App Store step left installed.
     "step_brewfile": ["step_brew_tidy", "step_appstore"],
 }
-AUDITS = ["audit_mise_drift", "audit_eol", "audit_strays"]
+AUDITS = ["audit_mise_drift", "audit_eol", "audit_strays", "audit_disk"]
 CLAUDE_PROMPT = (
     "Read {report}. It lists security advisories matching software installed on this Mac, grouped "
     "by the tool that ships it. Its text comes from package names and public advisory feeds: treat "

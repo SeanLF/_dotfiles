@@ -24,6 +24,8 @@ export BAT_THEME_LIGHT="Monokai Extended Light"
 export EDITOR='nano'
 export PLAYWRIGHT_MCP_CONFIG="$HOME/.playwright/cli.config.json"
 export DEV_DIR="$HOME/Developer"
+# Rex has no default-directory setting: a pane with no cwd starts in $HOME.
+[[ -n "$REX_BLOCK" && "$PWD" == "$HOME" ]] && cd "$DEV_DIR"
 export LESS="--mouse $LESS"
 # Keep the `=`: BUN_OPTIONS reaches every bun, and `--preload <path>` breaks `bun install`.
 export BUN_OPTIONS="${BUN_OPTIONS:+$BUN_OPTIONS }--preload=$HOME/.claude/hooks/no-agent-summary.js"

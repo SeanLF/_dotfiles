@@ -1,0 +1,6 @@
+# BuildKit config for Kamal's local builder (kamal-local-docker-container).
+# Without it the builder keeps ~10% of the disk as cache: 24 GB by November.
+# Applied by setup/kamal-builder.sh; Kamal reuses an existing builder by name.
+[worker.oci]
+gc = true
+maxUsedSpace = "5GB"

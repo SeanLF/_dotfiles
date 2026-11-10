@@ -72,4 +72,28 @@ audit_strays() {
   fi
 }
 
+# Caches (Storybook, BuildKit, uv, npm) grow without a cap and ate 100 GB by
+# November. Look on the 1st and 15th: where the space is, and warn past 80%.
+# DISK_AUDIT_DAY overrides the date, for trying it on another day.
+audit_disk() {
+  step "Disk usage"
+  case "${DISK_AUDIT_DAY:-$(date +%d)}" in
+    01 | 15) ;;
+    *)
+      info "reported on the 1st and 15th"
+      return 0
+      ;;
+  esac
+  local used
+  used=$(df -k /System/Volumes/Data | awk 'NR==2 {gsub("%", "", $5); print $5}')
+  dust -d 2 -n 15 -x -b -P "$HOME" 2>/dev/null || true
+  # Only when OrbStack is already running: asking would start it.
+  if [[ -S "$HOME/.orbstack/run/docker.sock" ]]; then docker system df 2>/dev/null || true; fi
+  if ((used >= 80)); then
+    warn "disk is ${used}% full: see the usage above (caches under ~/.cache, ~/Library/Caches, node_modules/.cache; docker system df)"
+  else
+    ok "disk ${used}% full"
+  fi
+}
+
 run_listed "$@"
