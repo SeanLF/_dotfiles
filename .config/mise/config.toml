@@ -45,6 +45,7 @@ rust = "stable"      # rustup's channel; "latest" installs a versioned duplicate
 "github:spinel-coop/rv" = "latest"
 go = "latest"
 "npm:@google/gemini-cli" = "latest"
+"npm:@earendil-works/pi-coding-agent" = "latest" # pi
 bun = "latest"
 "aqua:sqlc-dev/sqlc" = "latest"
 "github:thushan/olla" = "latest"
