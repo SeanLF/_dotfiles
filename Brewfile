@@ -49,8 +49,6 @@ brew "grep"
 brew "hey"
 # Command-line tool to export and inspect local iMessage database
 brew "imessage-exporter"
-# Update of iperf: measures TCP, UDP, and SCTP bandwidth
-brew "iperf3"
 # Pager program similar to more
 brew "less"
 # Multi-format archive and compression library
