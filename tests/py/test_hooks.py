@@ -78,6 +78,7 @@ SEARCH = [
     ("perl -e 'print time'", "allow", "perl without -i untouched"),
     ("ruby -Ilib -e 'puts 1'", "allow", "-Ilib is not -i"),
     ("python3 -c 'print(s.replace(1,2))'", "allow", "read-only python replace untouched"),
+    ('grep -q x <<<"$v"\nrg -rn foo src', "deny", "a here-string is not a heredoc"),
     ("rg -rn foo && sed -i '' 's/a/b/' f", "deny", "deny beats a later warn"),
     ("sed -i '' 's/a/b/' f; rg -rn foo", "deny", "warn must not preempt deny"),
 ]

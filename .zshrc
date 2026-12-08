@@ -7,8 +7,12 @@ setopt HIST_FIND_NO_DUPS
 setopt SHARE_HISTORY
 
 autoload -Uz compinit
-for _dump in ~/.zcompdump(N.mh+24); do compinit; done
-compinit -C
+_dump=(~/.zcompdump(N.mh+24))
+if (($#_dump)); then
+  compinit && touch ~/.zcompdump
+else
+  compinit -C
+fi
 
 _hp="${HOMEBREW_PREFIX:-/opt/homebrew}"
 [[ -f "$_hp/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] && source "$_hp/share/zsh-autosuggestions/zsh-autosuggestions.zsh"

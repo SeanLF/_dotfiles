@@ -2,7 +2,7 @@ import json
 import re
 import sys
 
-HEREDOC = re.compile(r"""<<-?[ \t]*[A-Za-z_"'][A-Za-z0-9_]*""")
+HEREDOC = re.compile(r"""(?<!<)<<(?!<)-?[ \t]*[A-Za-z_"'][A-Za-z0-9_]*""")
 GIT_COMMIT = re.compile(
     r"(^|[;&|]\s*)\s*[({]*\s*"
     r"([A-Za-z_][A-Za-z0-9_]*=\S*\s+)*"

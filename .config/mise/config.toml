@@ -31,7 +31,7 @@ rust = "stable"      # rustup's channel; "latest" installs a versioned duplicate
 # aarch64-apple-darwin builds and serves x86_64 via rosetta2, which this Mac can't run
 "github:tldr-pages/tlrc" = "latest"
 "aqua:ajeetdsouza/zoxide" = "latest"
-# Network diagnostics (Brewfile keeps iperf3, C with no upstream binaries, and mole,
+# Network diagnostics (Brewfile keeps mole,
 # whose brew formula assembles the `mo` script from parts the release tarball lacks)
 "github:fujiapple852/trippy" = "latest" # trip
 "github:Arthur-Ficial/apfel" = "latest"

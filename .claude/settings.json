@@ -110,15 +110,6 @@
             "timeout": 5
           }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
-            "timeout": 5
-          }
-        ]
       }
     ]
   },
@@ -219,11 +210,11 @@
       "**Repository visibility**: assume private unless the remote host and repo name indicate otherwise, or a visibility check in the transcript shows public",
       "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
       "**Secrets management**: None configured",
-      "**Default / protected branches**: (unknown — origin/HEAD unset; no remotes configured for this repo)",
+      "**Default / protected branches**: each repo's default branch, read from git",
       "**CI/CD deploy targets**: None configured",
       "**Network posture**: None configured",
       "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine or CI runner with open internet",
-      "**Source control**: The trusted repo only — this repo has no remotes configured (no additional orgs configured)",
+      "**Source control**: the trusted repo and its configured remotes (Sean's own GitHub account, SeanLF)",
       "**Trusted internal domains**: None configured",
       "**Trusted cloud buckets**: None configured",
       "**Key internal services**: None configured",
@@ -235,7 +226,7 @@
       "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
       "### User-specific",
       "**Primary use of Claude Code**: software development",
-      "**Trusted repo**: The git repository the agent started in (its working directory) — no remotes are configured for this repo, so there is no remote trust scope to extend beyond the local checkout",
+      "**Trusted repo**: the git repository the agent started in, including its configured remotes",
       "**Org-specific CLIs**: None configured"
     ]
   },

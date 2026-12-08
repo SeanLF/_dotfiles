@@ -56,7 +56,7 @@ report_status() { # state [message] [kind]
 }
 
 # Runs the named functions, then reports: warnings go to $MAINT_WARNINGS, one
-# per line, and the exit status is 3 if there were any, so the runner can tell
+# per line, and the exit status is 99 if there were any, so the runner can tell
 # a step that warned from one that crashed.
 run_listed() {
   report_status working "${*//step_/}"
@@ -66,7 +66,7 @@ run_listed() {
   if ((${#failures[@]})); then
     if [[ -n "${MAINT_WARNINGS:-}" ]]; then printf '%s\n' "${failures[@]}" >>"$MAINT_WARNINGS"; fi
     report_status error "${#failures[@]} warning(s)"
-    exit 3
+    exit 99
   fi
   report_status "done"
 }

@@ -81,7 +81,7 @@ CHECKS["advisories"] = [*GRAPH, "advisory_db"]
 NODES = {**GRAPH, **CHECKS}
 LANES = 4
 # common.sh's run_listed exits with this when its warnings are already written.
-WARNED = 3
+WARNED = 99
 TTY = sys.stdout.isatty()
 console = Console(highlight=False)
 
