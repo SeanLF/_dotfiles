@@ -1,6 +1,4 @@
 #!/usr/bin/env -S uv run --script
-#MISE description="Export one iMessage thread and trim it for LLM reading"
-#MISE dir="{{cwd}}"
 #USAGE arg "<contact>" help="Contact name, number or email; a full name avoids matching other contacts"
 #USAGE flag "--since <date>" help="First day included, YYYY-MM-DD"
 #USAGE flag "--until <date>" help="First day excluded, YYYY-MM-DD"

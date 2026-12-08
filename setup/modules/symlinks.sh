@@ -41,7 +41,6 @@ setup_symlinks() {
   symlink_dir "$DOTFILES_DIR/.claude/hooks" "$HOME/.claude/hooks"
   symlink_dir "$DOTFILES_DIR/.claude/agents" "$HOME/.claude/agents"
   symlink_dir "$DOTFILES_DIR/.claude/skills" "$HOME/.claude/skills"
-  symlink_dir "$DOTFILES_DIR/.config/mise/tasks" "$HOME/.config/mise/tasks"
   symlink_dir "$DOTFILES_DIR/.codex/agents" "$HOME/.codex/agents"
 
   info "Symlinks: done"

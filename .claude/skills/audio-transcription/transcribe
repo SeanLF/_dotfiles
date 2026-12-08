@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-#MISE description="Transcribe a local audio file offline with Whisper on MLX"
-#MISE dir="{{cwd}}"
 #USAGE arg "<file>" help="Audio file: .caf .m4a .mp3 .wav .opus"
 #USAGE arg "<lang>" help="Language spoken" {
 #USAGE   choices "en" "fr"

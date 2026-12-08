@@ -44,3 +44,13 @@ bun = "latest"
 idiomatic_version_file_enable_tools = ["ruby"]
 experimental = true
 minimum_release_age = "3d"
+
+[tasks.transcribe]
+description = "Transcribe a local audio file offline with Whisper on MLX"
+dir = "{{cwd}}"
+file = ".claude/skills/audio-transcription/transcribe"
+
+[tasks.imessage]
+description = "Export one iMessage thread and trim it for LLM reading"
+dir = "{{cwd}}"
+file = ".claude/skills/imessage-reading/imessage"
