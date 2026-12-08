@@ -18,7 +18,6 @@ setup_symlinks() {
   symlink_with_diff "$DOTFILES_DIR/aliases.zsh" "$HOME/.aliases.zsh"
   symlink_with_diff "$DOTFILES_DIR/.gitconfig" "$HOME/.gitconfig"
   symlink_with_diff "$DOTFILES_DIR/.gitignore_global" "$HOME/.gitignore_global"
-  symlink_with_diff "$DOTFILES_DIR/.config/starship.toml" "$HOME/.config/starship.toml"
   symlink_with_diff "$DOTFILES_DIR/.config/mise/config.toml" "$HOME/.config/mise/config.toml"
   symlink_with_diff "$DOTFILES_DIR/.config/zed/settings.json" "$HOME/.config/zed/settings.json"
   symlink_with_diff "$DOTFILES_DIR/.claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"

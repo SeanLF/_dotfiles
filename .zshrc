@@ -27,7 +27,7 @@ export PATH="$_hp/opt/curl/bin:$_hp/opt/file-formula/bin:$_hp/opt/grep/libexec/g
 [[ -f ~/.aliases.zsh ]] && source ~/.aliases.zsh
 
 command -v mise &>/dev/null && eval "$(mise activate zsh)"
-command -v starship &>/dev/null && eval "$(starship init zsh)"
+PROMPT='%3~ %(?.%F{green}→.%F{red}✗)%f '
 command -v zoxide &>/dev/null && eval "$(zoxide init zsh)"
 
 "${${(%):-%x}:A:h}/lib/maintenance/overdue.sh"
