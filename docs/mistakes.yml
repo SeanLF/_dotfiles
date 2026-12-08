@@ -17,3 +17,6 @@
 - date: 2026-12-07
   mistake: Wrote draft skills straight into the live skills folder, loaded by every session, before review.
   count: 1
+- date: 2026-12-07
+  mistake: Lint tools resolve to latest, so a shellcheck release (SC2337) and an shfmt release turned `just lint` red on main and the pre-push gate refused every push, with nothing in the repo changed.
+  count: 1
