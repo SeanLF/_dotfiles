@@ -15,12 +15,12 @@ Every session pays for each always-loaded line. Good: every line is current and 
 
 Stop at the first rung that fits.
 
-| Rung | Mechanism                              | Use when                                                  |
-| ---- | -------------------------------------- | --------------------------------------------------------- |
-| 1    | Linter, formatter, type check, CI test | A matcher can see the violation                           |
-| 2    | Git hook or blocking harness hook      | It needs the file list, the tree, or the moment of action |
-| 3    | Skill                                  | It applies to one kind of task                            |
-| 4    | Always-loaded rule                     | Nothing above fits                                        |
+| Rung | Mechanism | Use when |
+| --- | --- | --- |
+| 1 | Linter, formatter, type check, CI test | A matcher can see the violation |
+| 2 | Git hook or blocking harness hook | It needs the file list, the tree, or the moment of action |
+| 3 | Skill | It applies to one kind of task |
+| 4 | Always-loaded rule | Nothing above fits |
 
 - A lint rule carries the fix in its message.
 - A rule never followed: reword it or move it down a rung. Do not repeat it.
