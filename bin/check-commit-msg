@@ -26,12 +26,12 @@ case "$subject" in
   fixup!* | squash!* | Revert\ * | Merge\ *) exit 0 ;;
 esac
 
-if printf '%s' "$msg" | grep -qP '[\x{1F000}-\x{1FAFF}\x{2190}-\x{2BFF}\x{2600}-\x{27BF}\x{FE0F}\x{1F1E6}-\x{1F1FF}]' 2>/dev/null; then
+if grep -qP '[\x{1F000}-\x{1FAFF}\x{2190}-\x{2BFF}\x{2600}-\x{27BF}\x{FE0F}\x{1F1E6}-\x{1F1FF}]' <<<"$msg" 2>/dev/null; then
   echo "commit message contains an emoji; AGENTS.md asks for conventional commits, no emoji" >&2
   exit 1
 fi
 
-if ! printf '%s' "$subject" | grep -qE "^($TYPES)(\([^)]+\))?!?: .+"; then
+if ! grep -qE "^($TYPES)(\([^)]+\))?!?: .+" <<<"$subject"; then
   echo "commit subject is not Conventional Commits:" >&2
   echo "  $subject" >&2
   echo "expected '<type>(<scope>)?: <why>' with type one of: $TYPES" >&2

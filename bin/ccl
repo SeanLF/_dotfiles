@@ -177,16 +177,16 @@ if [[ "$status" != "loaded" ]]; then
   curl -sf --max-time 900 "$url/v1/messages" -H 'content-type: application/json' \
     -d "{\"model\":\"$model\",\"max_tokens\":1,\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}" \
     >/dev/null 2>&1 || {
-    # The empty-path form is the cache miss; a corrupt gguf also matches "failed
-    # to load model", so the tail below is what shows which one it was.
-    if ! $pull && [[ "$(tail -n +"$((${log_mark:-0} + 1))" "$log" 2>/dev/null)" == *"failed to load model, ''"* ]]; then
-      echo "ccl: $model is declared but not in the local cache; --pull to fetch it." >&2
+      # The empty-path form is the cache miss; a corrupt gguf also matches "failed
+      # to load model", so the tail below is what shows which one it was.
+      if ! $pull && [[ "$(tail -n +"$((${log_mark:-0} + 1))" "$log" 2>/dev/null)" == *"failed to load model, ''"* ]]; then
+        echo "ccl: $model is declared but not in the local cache; --pull to fetch it." >&2
+        exit 1
+      fi
+      echo "ccl: $model failed to load:" >&2
+      tail -n 15 "$log" >&2
       exit 1
-    fi
-    echo "ccl: $model failed to load:" >&2
-    tail -n 15 "$log" >&2
-    exit 1
-  }
+    }
   json="$(models_json)"
 fi
 

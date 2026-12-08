@@ -32,7 +32,7 @@ out=$(codex exec --skip-git-repo-check --dangerously-bypass-hook-trust \
 
 printf '%s\n' "$out" | tail -20
 echo "----------------------------------------"
-if printf '%s' "$out" | grep -q 'is --replace, not --recursive'; then
+if grep -q 'is --replace, not --recursive' <<<"$out"; then
   echo "PASS: Codex ran search-tool-guard and the deny reached the model"
   exit 0
 fi

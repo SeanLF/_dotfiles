@@ -49,7 +49,7 @@ while IFS= read -r seg; do
       BEFORE="${CLUSTER%%r*}"
       LASTCH="${BEFORE#"${BEFORE%?}"}"
       if [ -n "$CLUSTER" ] && [ "$CLUSTER" != "-r" ] &&
-        ! printf '%s' "$LASTCH" | grep -qE '[AaBCefgmMtT]'; then
+        ! grep -qE '[AaBCefgmMtT]' <<<"$LASTCH"; then
         deny "rg: -r is --replace, not --recursive. It swallows the next token and exits 0 with rewritten text that reads like a real finding. rg already recurses by default, so drop the r: use 'rg -n' (or 'rg -l', 'rg -i'). If you genuinely want --replace, pass it unbundled: rg -r 'text' pattern."
       fi
       ;;
@@ -76,12 +76,12 @@ while IFS= read -r seg; do
       [ -z "$cl" ] && continue
       # A value-taking flag before the `i` means the `i` is inside that flag's
       # value, not a toggle.
-      printf '%s' "${cl%%i*}" | grep -q "[$VALFLAGS]" && continue
+      grep -q "[$VALFLAGS]" <<<"${cl%%i*}" && continue
       INPLACE=1
       break
     done <<<"$CLUSTERS"
     if [ -n "$INPLACE" ] ||
-      printf '%s' "$seg" | grep -qE '(^|[[:space:]])--in-?place([[:space:]=]|$)'; then
+      grep -qE '(^|[[:space:]])--in-?place([[:space:]=]|$)' <<<"$seg"; then
       warn "Note: sed/perl/ruby -i rewrite in place and exit 0 even when the pattern matched nothing, so an edit that never applied looks identical to one that did. Prefer the Edit tool, which errors on no match. If you need the in-place form (bulk or multi-file), verify it landed -- re-read or diff the file -- rather than assuming."
     fi
   fi

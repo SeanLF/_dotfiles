@@ -16,7 +16,7 @@ DOMAIN="${EMAIL_GUARD_DOMAIN:-seanfloyd.dev}"
 BOT="bots@$DOMAIN"
 PERSONAL="[A-Za-z0-9._%+-]+@${DOMAIN//./\\.}"
 
-personal_in() { printf '%s' "$1" | grep -oiE "$PERSONAL" | grep -viqx "$BOT"; }
+personal_in() { grep -oiE "$PERSONAL" <<<"$1" | grep -vix "$BOT" >/dev/null; }
 
 personal_in "$TEXT" || exit 0
 
@@ -33,7 +33,7 @@ if [ "$TOOL" != "WebFetch" ]; then
   done <<<"$(printf '%s' "$TEXT" | sed 's/&&/\n/g; s/||/\n/g; s/[;|]/\n/g')"
   [ -z "$HIT" ] && exit 0
   # A UA assigned in one segment and sent from another is still a send.
-  printf '%s' "$TEXT" | grep -qiE 'curl|wget|https?://|requests\.|urllib|httpx|fetch\(|Net::HTTP|gh api' || exit 0
+  grep -qiE 'curl|wget|https?://|requests\.|urllib|httpx|fetch\(|Net::HTTP|gh api' <<<"$TEXT" || exit 0
 fi
 
 jq -n --arg r "This sends Sean's personal address to a network service. For a User-Agent or mailto contact, use $BOT instead. Only send the personal address if Sean asked for it in this session." \
