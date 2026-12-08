@@ -11,7 +11,7 @@ advisory-scan = "dotfiles.advisories:main"
 rex-job = "dotfiles.job:main"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "pytest-xdist>=3.8.0"]
 
 # "dotfiles" on PyPI is someone else's package; the module keeps the short name.
 [tool.uv.build-backend]

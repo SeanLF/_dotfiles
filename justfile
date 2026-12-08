@@ -29,7 +29,7 @@ lint:
 # Run the test suites; tests/probe-*.sh are opt-in (cost tokens) and excluded.
 test:
     python3 .claude/hooks/test-hooks.py
-    uv run --group dev pytest -q
+    uv run --group dev pytest -q -n auto
 
 # Audit the machine for drift without making changes
 dry-run:
