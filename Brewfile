@@ -1,5 +1,4 @@
 tap "seanlf/tap", "https://github.com/SeanLF/homebrew-tap"
-tap "tbvdm/tap"
 # Run your GitHub Actions locally
 brew "act"
 # Static checker for GitHub Actions workflow files
@@ -18,12 +17,8 @@ brew "cliclick"
 brew "coreutils"
 # Get a file from an HTTP, HTTPS or FTP server
 brew "curl"
-# Debugger for the Go programming language
-brew "delve"
 # File comparison utilities
 brew "diffutils"
-# Embeddable SQL OLAP Database Management System
-brew "duckdb"
 # Modern, maintained replacement for ls
 brew "eza"
 # Play, record, convert, and stream select audio and video codecs
@@ -52,8 +47,6 @@ brew "goreleaser"
 brew "grep"
 # HTTP load generator, ApacheBench (ab) replacement
 brew "hey"
-# Command-line benchmarking tool
-brew "hyperfine"
 # Command-line tool to export and inspect local iMessage database
 brew "imessage-exporter"
 # Update of iperf: measures TCP, UDP, and SCTP bandwidth
@@ -64,8 +57,6 @@ brew "less"
 brew "libarchive"
 # YAML Parser
 brew "libyaml"
-# LLM inference in C/C++
-brew "llama.cpp"
 # Fast, async, resource-friendly link checker
 brew "lychee"
 # Utility for directing compilation
@@ -110,8 +101,6 @@ brew "potrace"
 brew "rqbit"
 # Utility that provides fast incremental file transfer
 brew "rsync"
-# Compressed read-only file system for Linux
-brew "squashfs"
 # Change macOS audio source from the command-line
 brew "switchaudio-osx"
 # CLI for generating a Software Bill of Materials from container images
@@ -140,7 +129,6 @@ brew "zsh"
 brew "zsh-autosuggestions"
 # Fish shell like syntax highlighting for zsh
 brew "zsh-syntax-highlighting"
-brew "tbvdm/tap/sigtop", args: ["HEAD"], trusted: true
 # Password manager that keeps all passwords secure behind one password
 cask "1password"
 # Command-line interface for 1Password

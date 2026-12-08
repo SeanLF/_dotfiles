@@ -13,34 +13,29 @@ rust = "stable"      # rustup's channel; "latest" installs a versioned duplicate
 "aqua:bootandy/dust" = "latest"
 # eza stays on Homebrew — upstream only ships Linux/Windows binaries
 "aqua:sharkdp/fd" = "latest"
-"aqua:cli/cli" = "latest"                  # gh
-"aqua:dandavison/delta" = "latest"         # git-delta
-"aqua:PaulJuliusMartinez/jless" = "latest"
+"aqua:cli/cli" = "latest"               # gh
+"aqua:dandavison/delta" = "latest"      # git-delta
 "aqua:jqlang/jq" = "latest"
 "aqua:casey/just" = "latest"
-"aqua:jesseduffield/lazygit" = "latest"
 "aqua:evilmartians/lefthook" = "latest"
 "aqua:BurntSushi/ripgrep" = "latest"
 "aqua:koalaman/shellcheck" = "latest"
-"aqua:mvdan/sh" = "latest"                 # shfmt
+"aqua:mvdan/sh" = "latest"              # shfmt
 "aqua:realm/SwiftLint" = "latest"
 "aqua:astral-sh/ruff" = "latest"
 "aqua:tamasfe/taplo" = "latest"
 "npm:prettier" = "latest"
-"aqua:openai/codex" = "latest"             # codex — native Rust binary
-"aqua:anomalyco/opencode" = "latest"       # opencode
+"aqua:openai/codex" = "latest"          # codex — native Rust binary
+"aqua:anomalyco/opencode" = "latest"    # opencode
 # tlrc uses the github backend — the aqua registry entry predates upstream's
 # aarch64-apple-darwin builds and serves x86_64 via rosetta2, which this Mac can't run
 "github:tldr-pages/tlrc" = "latest"
 "aqua:ajeetdsouza/zoxide" = "latest"
 # Network diagnostics (Brewfile keeps iperf3, C with no upstream binaries, and mole,
 # whose brew formula assembles the `mo` script from parts the release tarball lacks)
-"aqua:mr-karan/doggo" = "latest"
 "github:fujiapple852/trippy" = "latest" # trip
-"github:imsnif/bandwhich" = "latest"
 "github:Arthur-Ficial/apfel" = "latest"
 # mas stays on Homebrew — `brew bundle dump` uses it to enumerate App Store apps
-"github:AlexsJones/llmfit" = "latest"
 "github:spinel-coop/rv" = "latest"
 go = "latest"
 "npm:@google/gemini-cli" = "latest"
