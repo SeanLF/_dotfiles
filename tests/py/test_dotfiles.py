@@ -1,4 +1,6 @@
-from datetime import date
+import subprocess
+from datetime import date, timedelta
+from pathlib import Path
 
 from dotfiles import advisories, board, job, maintenance, schedule, versions
 
@@ -285,3 +287,30 @@ def test_failed_steps_count_as_warnings(tmp_path):
         for n in ["step_gems"]
     ]
     assert maintenance.outcome(warnings, [], [], None)[0] == job.FAILED
+
+
+def test_the_shell_warns_only_once_the_forced_run_is_a_day_late(tmp_path):
+    """rex-job forces a run at OVERDUE_DAYS; the shell speaks a day after that,
+    whatever broke, and never before."""
+    script = Path(__file__).parents[2] / "lib/maintenance/overdue.sh"
+    agents = tmp_path / "Library/LaunchAgents"
+    agents.mkdir(parents=True)
+
+    def warns():
+        out = subprocess.run(
+            [script],
+            env={"HOME": str(tmp_path), "PATH": "/usr/bin:/bin"},
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        return bool(out)
+
+    assert not warns(), "no schedule installed, nothing to say"
+    (agents / "dev.seanfloyd.maintenance.plist").touch()
+    assert warns(), "scheduled but never finished"
+    marker = tmp_path / ".local/state/rex-job/maintenance/last-run"
+    marker.parent.mkdir(parents=True)
+    for age in range(30):
+        marker.write_text(str(date.today() - timedelta(days=age)))
+        assert warns() == (age > schedule.OVERDUE_DAYS), age
