@@ -1,2 +1,26 @@
-# Empty file to prevent mise from parsing .config/mise/config.toml as a project config
-# The actual global config is symlinked from ~/.config/mise/config.toml
+[tasks.lint]
+description = "Run every pre-commit check over all tracked files"
+run = "lefthook run pre-commit --all-files --no-auto-install"
+
+[tasks.fmt]
+description = "Apply every auto-fixer over all tracked files"
+run = "lefthook run fmt --all-files --no-auto-install"
+
+[tasks.test]
+description = "Run the test suites; tests/probe-*.sh cost tokens and stay opt-in"
+run = [
+  "python3 .claude/hooks/test-hooks.py",
+  "uv run --group dev pytest -q -n auto",
+]
+
+[tasks.dry-run]
+description = "Audit the machine for drift without changing it"
+run = "./setup.sh --dry-run"
+
+[tasks.check]
+description = "The pre-push gate: lint, test and dry-run"
+depends = ["lint", "test", "dry-run"]
+
+[tasks.deps]
+description = "Install dev tools and git hooks after cloning"
+run = ["mise install", "lefthook install"]

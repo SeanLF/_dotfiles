@@ -1,6 +1,5 @@
 pre-commit:
   commands:
-    # By content type, so a script in bin/ is linted for what it is, whatever its name.
     shellcheck:
       file_types: [text/x-shellscript, text/x-sh]
       run: mise x -- shellcheck {staged_files}
@@ -10,7 +9,6 @@ pre-commit:
     ruff:
       glob: "*.py"
       run: mise x -- ruff check {staged_files}
-    # Extensionless Python scripts in bin/, found by their shebang.
     ruff-scripts:
       file_types: text/x-python
       run: mise x -- ruff check {staged_files}
@@ -22,9 +20,37 @@ pre-commit:
         - "*.md"
         - "*.json"
         - "*.{yml,yaml}"
+      file_types: not symlink
       run: mise x -- prettier --check {staged_files}
+    mistakes-ledger:
+      glob:
+        - docs/mistakes.yml
+        - .claude/skills/setup-project/mistakes.schema.json
+      run: uvx check-jsonschema@0.40.0 --schemafile .claude/skills/setup-project/mistakes.schema.json docs/mistakes.yml
+
+fmt:
+  commands:
+    shfmt:
+      file_types: [text/x-shellscript, text/x-sh]
+      run: mise x -- shfmt -w -i 2 -ci {staged_files}
+    ruff:
+      glob: "*.py"
+      run: mise x -- ruff check --fix {staged_files}
+    ruff-scripts:
+      file_types: text/x-python
+      run: mise x -- ruff check --fix {staged_files}
+    taplo:
+      glob: "*.toml"
+      run: mise x -- taplo fmt {staged_files}
+    prettier:
+      glob:
+        - "*.md"
+        - "*.json"
+        - "*.{yml,yaml}"
+      file_types: not symlink
+      run: mise x -- prettier --write {staged_files}
 
 pre-push:
   commands:
     check:
-      run: mise x -- just check
+      run: mise run check
