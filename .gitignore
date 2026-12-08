@@ -11,3 +11,5 @@ scratch/
 # Python package (uv)
 .venv/
 __pycache__/
+
+.claude/skills/.trash/
