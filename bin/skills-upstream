@@ -42,7 +42,7 @@ def main() -> int:
             continue
         print(f"{name}: {len(newer)} upstream commits since {pinned[:12]}")
         for c in newer:
-            first = c["commit"]["message"].splitlines()[0]
+            first = "".join(ch for ch in c["commit"]["message"].splitlines()[0] if ch.isprintable())
             print(f"  {c['commit']['committer']['date'][:10]} {c['sha'][:12]} {first}")
         print(f"  diff: https://github.com/{repo}/compare/{pinned}...{newer[0]['sha']}")
     return 0
