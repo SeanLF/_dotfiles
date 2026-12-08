@@ -18,8 +18,8 @@ trap 'case $work in "${TMPDIR:-/tmp}"*) rm -r "$work" ;; esac' EXIT
 afconvert -d LEI16@16000 -c 1 -f WAVE "$input" "$work/audio.wav"
 afinfo "$work/audio.wav" | grep 'estimated duration' >&2
 
-mlx_audio.stt.generate --model mlx-community/cohere-transcribe-2.0-8bit --audio "$work/audio.wav" \
-  --output-path "$work/audio" --format txt --language "$lang" >&2
+(cd "$work" && mlx_audio.stt.generate --model mlx-community/cohere-transcribe-2.0-8bit --audio audio.wav \
+  --output-path audio --format txt --language "$lang" >&2)
 
 cat "$work/audio.txt"
 echo
