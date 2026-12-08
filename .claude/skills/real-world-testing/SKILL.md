@@ -27,14 +27,14 @@ Unit tests fit pure logic with real edge cases (a parser, date math, a retry sch
 
 ## Principles
 
-1. **Start from the user's situation.** Name the test by what they see. Mechanism and issue link go in a comment.
+1. **Start from the user's situation.** Name the test by what they see. Mechanism and issue link go in the commit.
 2. **Real infrastructure.** Real HTTP over a socket (`httptest`, a local server), a real DB (SQLite, the adapter's container), a real temp directory. Mock only the outermost edge you can't run (a paid LLM, a third-party API), and mock it on the wire so everything inside runs.
 3. **Reproduce before fixing.** A test through the public API that fails the way the user saw it. Timing bugs need repetition: 20 to 40 runs (`go test -count=40`, `vitest --repeat`).
 4. **Prove the test catches the bug.** Run it with the fix reverted and confirm it fails on the assertion you mean, not on setup. A test that never failed proves nothing. For a moved or merged test, break the behaviour on purpose.
 5. **Prove the fix hits the cause.** Neighbouring legitimate behaviour still works: ignoring a stale event must not ignore a real one. Temporary logging is fine; remove it before committing.
 6. **Cover every path the bug can take.** Sync and async, first run and resume, each adapter or backend, CLI and library entry. One shared table-driven suite beats N copies.
 7. **Assert on what crossed the boundary.** What was persisted and read back, what went over the wire, what the next process loaded. Not only the return value.
-8. **Keep known bugs visible.** A deterministic failure on one path gets an expected-failure marker (`it.fails`, `pytest.mark.xfail(strict=True)`) and a comment; write a cause only if verified, otherwise "not yet investigated". Run it several times first; a flaky case gets skipped with "nondeterministic". Never delete a deterministic failure to get green.
+8. **Keep known bugs visible.** A deterministic failure on one path gets an expected-failure marker (`it.fails`, `pytest.mark.xfail(strict=True)`) and a tracker item; write a cause only if verified, otherwise "not yet investigated". Run it several times first; a flaky case fails the run and gets a tracker item, never a skip or a retry. Never delete a deterministic failure to get green.
 9. **No recordings matched by request hash.** They break on any byte change and bake bugs into fixtures. Script responses by request shape.
 10. **Consolidate.** When a new test replaces old ones, delete them in the same change and say what covers them now.
 

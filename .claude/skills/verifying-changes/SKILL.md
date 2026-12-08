@@ -23,18 +23,18 @@ Use the repo's own commands over these: Makefile, `package.json` scripts, justfi
 
 ## Decision table
 
-| Change                                                    | Enough                                                                            | Wasted                            |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------- |
-| Pure logic                                                | 2                                                                                 | 5                                 |
-| Source of generated code (sqlc query, schema, serializer) | 3, plus the test at 2                                                             | 6                                 |
-| Migration                                                 | 2, plus running it up and down locally                                            | 4                                 |
-| UI component                                              | 4: render it, compare before and after                                            | 5, unless the data wiring changed |
-| CSS only                                                  | 4                                                                                 | 2                                 |
-| CLI flag or output                                        | 4: run the binary on a fixture                                                    | 6                                 |
-| Shell script or dotfile                                   | 1, then run it once; the real command for anything touching launchd, brew or mise | 6                                 |
-| CI workflow                                               | 1; push a branch only if triggers or permissions changed                          | 2                                 |
-| Config, routing, middleware, env                          | 5                                                                                 | 6                                 |
-| Docs, skills                                              | 1: links resolve, it renders                                                      | 2 and up                          |
+| Change                                                    | Enough                                                                            | Wasted                                                |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Pure logic                                                | 2                                                                                 | 5                                                     |
+| Source of generated code (sqlc query, schema, serializer) | 3, plus the test at 2                                                             | 6                                                     |
+| Migration                                                 | 2, plus running it up and down locally                                            | 4                                                     |
+| UI component                                              | 4: render it, compare before and after                                            | 5, unless the data wiring changed or a reader sees it |
+| CSS only                                                  | 4                                                                                 | 2                                                     |
+| CLI flag or output                                        | 4: run the binary on a fixture                                                    | 6                                                     |
+| Shell script or dotfile                                   | 1, then run it once; the real command for anything touching launchd, brew or mise | 6                                                     |
+| CI workflow                                               | 1; push a branch only if triggers or permissions changed                          | 2                                                     |
+| Config, routing, middleware, env                          | 5                                                                                 | 6                                                     |
+| Docs, skills                                              | 1: links resolve, it renders                                                      | 2 and up                                              |
 
 A diff that mixes kinds needs the highest layer among them, and only for the files of that kind.
 
@@ -43,6 +43,7 @@ A diff that mixes kinds needs the highest layer among them, and only for the fil
 - Reading the code doesn't verify visual or UX work. Render it.
 - A test added in this diff must have failed once. See real-world-testing.
 - Behaviour that spans two processes with no test running both sides needs layer 5.
+- A change a reader sees is shown at layer 5 on real data, in context, and compared element by element against the approved reference; the reference wins over the code.
 - The full suite is the pre-push or CI job, not the inner loop. Run the nearest test while iterating.
 
 ## Report what you ran
