@@ -20,7 +20,6 @@ if [ -f lefthook.yml ]; then
   elif command -v lefthook >/dev/null 2>&1; then
     lefthook run --no-auto-install pre-commit "$@"
   else
-    # a trusted repo's checks must never be skipped in silence (a type error reached a repo's main this way)
     echo "pre-commit: lefthook not found: run inside mise (eval \"\$(mise env)\"), or install it." >&2
     exit 1
   fi

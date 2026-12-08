@@ -59,7 +59,7 @@ stop() { # $1 = stop_hook_active (true/false), $2 = background_tasks JSON (defau
   local out
   # Run from /, so the hook has to find the repo through the JSON cwd.
   out=$(printf '{"hook_event_name":"Stop","cwd":"%s","stop_hook_active":%s,"background_tasks":%s}' "$PWD" "${1:-false}" "${2:-[]}" |
-    (cd / && "${REVIEW_GATE_BIN:-$ROOT/bin/review-gate}" --stop 2>/dev/null))
+    (cd / && "${REVIEW_GATE_BIN:-$ROOT/bin/review-gate}" --stop 2>/dev/null) )
   if [ -z "$out" ]; then echo allow; else printf '%s' "$out" | jq -r '.decision // "allow"'; fi
 }
 pending() {
@@ -78,6 +78,7 @@ build() {
   install -m 755 "$ROOT/git/hooks/pre-commit" .githooks/pre-commit
   install -m 755 "$ROOT/git/hooks/post-commit" .githooks/post-commit
   install -m 755 "$ROOT/git/hooks/pre-push" .githooks/pre-push
+  install -m 755 "$ROOT/git/hooks/pre-merge-commit" .githooks/pre-merge-commit
   install -m 755 "$ROOT/git/hooks/commit-msg" .githooks/commit-msg
   git config --local core.hooksPath .githooks
 
@@ -384,6 +385,26 @@ AGENT_MARKER=claude
 PASS=0 FAIL=0
 roster_cases
 ROSTER_PASS=$PASS ROSTER_FAIL=$FAIL
+PASS=0 FAIL=0
+
+echo
+echo "=== a trusted repo without lefthook on PATH ==="
+build
+human git checkout -qb side
+echo side >>file.txt && git add -A && human git commit -qm "feat: side"
+human git checkout -q -
+echo main >side.txt && git add -A && human git commit -qm "feat: main"
+SAVED_PATH=$PATH
+PATH=$(printf '%s' "$PATH" | tr ':' '\n' | while read -r dir; do [ -x "$dir/lefthook" ] || printf '%s:' "$dir"; done)
+PATH=${PATH%:}
+check "no lefthook is left on PATH" "$(command -v lefthook >/dev/null && echo found || echo none)" none
+check "the merge is refused" "$(human bash -c 'git merge -q --no-ff --no-edit side >/dev/null 2>&1; echo $?')" 1
+git merge --abort 2>/dev/null || true
+check "the push is refused" "$(human bash -c 'git push -q origin HEAD >/dev/null 2>&1; echo $?')" 1
+echo x >>file.txt && git add -A
+check "the commit is refused" "$(human bash -c 'git commit -qm "feat: x" >/dev/null 2>&1; echo $?')" 1
+PATH=$SAVED_PATH
+MISSING_FAIL=$FAIL
 
 printf '\n%s\n' "----------------------------------------"
 printf 'negative control: %d assertions failed, so absence is detectable\n' "$CONTROL_FAIL"
@@ -391,4 +412,5 @@ printf 'gate installed:   %d passed, %d failed  (Claude Code marker)\n' "$GATE_P
 printf 'gate installed:   %d passed, %d failed  (Codex marker)\n' "$CODEX_PASS" "$CODEX_FAIL"
 printf 'reviewer roster:  %d passed, %d failed\n' "$ROSTER_PASS" "$ROSTER_FAIL"
 printf 'wiring:           %d failed\n' "$WIRING_FAIL"
-[ "$GATE_FAIL" -eq 0 ] && [ "$CODEX_FAIL" -eq 0 ] && [ "$ROSTER_FAIL" -eq 0 ] && [ "$WIRING_FAIL" -eq 0 ]
+printf 'no lefthook:      %d failed\n' "$MISSING_FAIL"
+[ "$GATE_FAIL" -eq 0 ] && [ "$CODEX_FAIL" -eq 0 ] && [ "$ROSTER_FAIL" -eq 0 ] && [ "$WIRING_FAIL" -eq 0 ] && [ "$MISSING_FAIL" -eq 0 ]

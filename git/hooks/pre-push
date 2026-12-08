@@ -11,6 +11,7 @@ REFS=$(cat)
 # Fixed path in _dotfiles, so it is trusted whichever repo we are standing in.
 # Inert unless CLAUDECODE=1.
 GATE="${REVIEW_GATE_BIN:-$HOME/Developer/_dotfiles/bin/review-gate}"
+[ -z "${REVIEW_GATE_BIN:-}" ] || echo "pre-push: review gate overridden: REVIEW_GATE_BIN=$REVIEW_GATE_BIN" >&2
 if [ -x "$GATE" ]; then
   while read -r _local_ref local_sha _remote_ref remote_sha; do
     [ -n "$local_sha" ] || continue
@@ -29,5 +30,8 @@ if [ "$(git config --local --bool hooks.lefthook 2>/dev/null || echo false)" != 
   echo "  if you trust it: git config --local hooks.lefthook true" >&2
   exit 0
 fi
-command -v lefthook >/dev/null 2>&1 || exit 0
+if ! command -v lefthook >/dev/null 2>&1; then
+  echo "pre-push: lefthook not found: run inside mise (eval \"\$(mise env)\"), or install it." >&2
+  exit 1
+fi
 printf '%s\n' "$REFS" | lefthook run --no-auto-install pre-push "$@"

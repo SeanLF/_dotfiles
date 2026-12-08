@@ -19,5 +19,8 @@ if [ -f lefthook.yml ]; then
     echo "  if you trust it: git config --local hooks.lefthook true" >&2
   elif command -v lefthook >/dev/null 2>&1; then
     lefthook run --no-auto-install pre-merge-commit "$@"
+  else
+    echo "pre-merge-commit: lefthook not found: run inside mise (eval \"\$(mise env)\"), or install it." >&2
+    exit 1
   fi
 fi
