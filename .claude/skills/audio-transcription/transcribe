@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "usage: transcribe AUDIO_FILE [LANGUAGE_CODE]"
+  echo "Prints the transcript. Omit the language only for English."
+}
+
+case "${1:-}" in
+  -h | --help)
+    usage; exit 0
+    ;;
+  "")
+    usage >&2; exit 2
+    ;;
+esac
+
+input=$1
+lang=${2:-}
+[ -f "$input" ] || {
+  echo "no such file: $input" >&2; exit 1
+}
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+afconvert -d LEI16@16000 -c 1 -f WAVE "$input" "$work/audio.wav"
+afinfo "$work/audio.wav" | grep 'estimated duration' >&2
+
+mkdir "$work/bin"
+ffmpeg_exe=$(uv run --with imageio-ffmpeg python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())")
+ln -s "$ffmpeg_exe" "$work/bin/ffmpeg"
+export PATH="$work/bin:$PATH"
+
+args=(--model mlx-community/whisper-large-v3-turbo --output-format txt --output-dir "$work")
+[ -n "$lang" ] && args+=(--language "$lang")
+uvx --from mlx-whisper mlx_whisper "${args[@]}" "$work/audio.wav" >&2
+
+cat "$work/audio.txt"

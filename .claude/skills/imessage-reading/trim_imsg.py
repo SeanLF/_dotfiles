@@ -1,8 +1,15 @@
-#!/usr/bin/env python3
-"""Compact an imessage-exporter txt export for LLM reading.
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+# ///
+"""Export one contact's iMessage thread with imessage-exporter and trim it for LLM reading.
 
-Drops: duplicated reply blocks, read receipts, attachment paths, link-preview
-blurbs. Compresses: timestamps, sender names, tapbacks.
+Exports to a new scratch dir, trims, checks the trim against chat.db counts,
+and prints where the output went.
+
+Trimming drops: duplicated reply blocks, read receipts, attachment paths, link-preview
+blurbs. It compresses: timestamps, sender names, tapbacks.
 
 Given several exports of the same person (Apple splits a conversation across
 handles - a phone number and an email address - and the threads overlap in
@@ -10,6 +17,11 @@ time), they are merged into one strictly chronological transcript.
 """
 import argparse
 import re
+import sqlite3
+import subprocess
+import sys
+import tempfile
+from datetime import UTC, datetime
 from pathlib import Path
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -58,8 +70,6 @@ def parse(path, src=0):
     while i < len(lines):
         line = lines[i]
         m = TS.match(line)
-        # A real message header has nothing after the timestamp but an
-        # optional "(Read by ...)". Anything else is an edited-message body.
         if m and (not m["rest"].strip() or m["rest"].lstrip().startswith("(")):
             indent = len(m["indent"])
             dt = (int(m["year"]), MONTH_NUM[m["mon"]], int(m["day"]),
@@ -99,9 +109,6 @@ def parse(path, src=0):
                 i += 1
                 continue
             in_taps = False
-        # A zero-indent body line under an indented message belongs to the
-        # enclosing root message (the exporter splits parent bodies around
-        # their inline reply threads).
         target = root if (cur.indent > 0 and not line.startswith(" ")) else cur
         if target is not None:
             target.body.append(stripped)
@@ -124,19 +131,16 @@ def render_body(msg):
             ext = "." + name.rsplit(".", 1)[-1].lower() if "." in name else ""
             out.append(f"[{KIND_EXT.get(ext, 'file')}: {name}]")
             continue
-        # Strip the timestamp the exporter prepends to edited-message bodies.
         m = TS.match(ln)
         if m and m["rest"].strip():
             ln = m["rest"].strip()
         out.append(ln)
-    # Link previews: keep the URL and its title, drop the boilerplate blurb.
     if out and PREVIEW_NOISE.match(out[0]) and len(out) > 2:
         out = out[:2]
     return out
 
 
 def initials(senders):
-    """Map sender names to short labels: Me -> S, others -> first initial."""
     labels, used = {}, {"S"}
     for name in senders:
         if name == "Me":
@@ -154,22 +158,16 @@ def initials(senders):
     return labels
 
 
-def main(sources, dst):
+def trim(sources, dst):
     per_file = [parse(s, i) for i, s in enumerate(sources)]
     msgs = [m for group in per_file for m in group]
     merged = len(sources) > 1
     if merged:
-        # Apple splits one conversation across handles and the threads overlap
-        # in time, so only a global chronological sort reads as one thread.
-        # Sorting also puts each reply at its true position, which makes the
-        # per-reply date stamp below unnecessary.
         msgs.sort(key=lambda m: m.dt)
     dups = sum(1 for m in msgs if m.dup)
     kept = [m for m in msgs if not m.dup and (m.body or m.taps)]
     empties = len(msgs) - dups - len(kept)
 
-    # A repeat must come from a different export file: timestamps are
-    # second-granular, so two real "ok"s in one thread look identical.
     if merged:
         seen, unique = {}, []
         for m in kept:
@@ -189,10 +187,6 @@ def main(sources, dst):
     for m in kept:
         y, mon, d, hh, mm, _ = m.dt
         day = f"{MONTHS[mon - 1]} {d}"
-        # A threaded reply can land days after its parent. When merged we are
-        # already in true time order so every message may advance the header;
-        # unmerged, only top-level messages may, or the transcript looks like
-        # it jumps back and forth in time.
         stamp = ""
         if merged or m.indent == 0:
             if day != last_day:
@@ -218,14 +212,84 @@ def main(sources, dst):
         if len(body) > 1:
             lines.append(f"        {body[-1]}{taps}")
     Path(dst).write_text("\n".join(lines).strip() + "\n", encoding="utf-8")
-    note = f", {cross} cross-handle repeats" if cross else ""
-    print(f"messages: {len(msgs)} parsed, {dups} duplicate-reply blocks, "
-          f"{empties} empty{note}, {len(kept)} kept")
+    return len(msgs), dups, empties, cross, len(kept)
+
+
+DB = Path.home() / "Library" / "Messages" / "chat.db"
+FILTERING = re.compile(r"Filtering for \d+ handles? across \d+ chatrooms?")
+COUNT_SQL = """
+SELECT COUNT(*) FROM chat_message_join cmj
+JOIN message m ON m.ROWID = cmj.message_id
+WHERE cmj.chat_id IN (
+    SELECT chj.chat_id FROM chat_handle_join chj
+    JOIN handle h ON h.ROWID = chj.handle_id
+    WHERE h.id COLLATE NOCASE = ?
+    AND chj.chat_id IN (
+        SELECT chat_id FROM chat_handle_join GROUP BY chat_id HAVING COUNT(*) = 1))
+AND m.date / 1000000000 + 978307200 >= ?
+AND m.date / 1000000000 + 978307200 < ?
+AND m.associated_message_type = 0
+"""
+
+
+def epoch(day, default):
+    if not day:
+        return default
+    return datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=UTC).timestamp()
+
+
+def export(contact, since, until, dest):
+    cmd = ["imessage-exporter", "-f", "txt", "-t", contact, "-o", str(dest), "--no-progress"]
+    if since:
+        cmd += ["-s", since]
+    if until:
+        cmd += ["-e", until]
+    run = subprocess.run(cmd, check=False, capture_output=True, text=True)
+    if run.returncode:
+        sys.exit(f"imessage-exporter failed (needs Full Disk Access, outside the sandbox):\n{run.stderr}")
+    found = FILTERING.search(run.stdout + run.stderr)
+    print(found[0] if found else "no 'Filtering for' line in exporter output")
+    files = sorted(p for p in dest.glob("*.txt") if "," not in p.name and p.name != "orphaned.txt")
+    if not files:
+        sys.exit("no 1:1 transcript exported")
+    return files
+
+
+def check(files, stats, since, until):
+    _, dups, _, _, kept = stats
+    marks = sum(p.read_text(encoding="utf-8").count(DUP_MARK) for p in files)
+    ok = marks == dups
+    print(f"control reply blocks: {dups} dropped, {marks} marked, {'ok' if ok else 'MISMATCH'}")
+    lo, hi = epoch(since, 0), epoch(until, 1e12)
+    with sqlite3.connect(f"file:{DB}?mode=ro", uri=True) as db:
+        total = sum(db.execute(COUNT_SQL, (p.stem, lo, hi)).fetchone()[0] for p in files)
+    low = kept < total * 0.998
+    note = "kept below chat.db count, an address is missing" if low else "ok"
+    print(f"control messages: {kept} kept, {total} in chat.db for {len(files)} file address(es), {note}")
+    if kept > total * 1.002:
+        print("kept exceeds the file addresses' count: other addresses merged in, unchecked")
+    return ok and not low
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("contact", help="contact name, number or email (full name avoids matching other contacts)")
+    ap.add_argument("--since", metavar="YYYY-MM-DD", help="first day included")
+    ap.add_argument("--until", metavar="YYYY-MM-DD", help="first day excluded")
+    ap.add_argument("--out-dir", type=Path, help="default: a new temp dir")
+    args = ap.parse_args()
+    dest = args.out_dir or Path(tempfile.mkdtemp(prefix="imsg-"))
+    dest.mkdir(parents=True, exist_ok=True)
+    files = export(args.contact, args.since, args.until, dest / "export")
+    out = dest / "trimmed.md"
+    stats = trim(files, out)
+    print(f"{stats[0]} parsed, {stats[1]} duplicate-reply blocks, {stats[2]} empty, "
+          f"{stats[3]} cross-handle repeats, {stats[4]} kept")
+    passed = check(files, stats, args.since, args.until)
+    print(f"trimmed transcript: {out}")
+    print(f"raw export: {dest / 'export'}")
+    sys.exit(0 if passed else 1)
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("inputs", nargs="+", help="imessage-exporter .txt export(s)")
-    ap.add_argument("-o", "--out", required=True, help="output .md path")
-    args = ap.parse_args()
-    main(args.inputs, args.out)
+    main()
