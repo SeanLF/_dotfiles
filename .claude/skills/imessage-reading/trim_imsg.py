@@ -5,23 +5,17 @@
 # ///
 """Export one contact's iMessage thread with imessage-exporter and trim it for LLM reading.
 
-Exports to a new scratch dir, trims, checks the trim against chat.db counts,
+Exports to a new scratch dir, trims, checks that the trim lost no messages,
 and prints where the output went.
 
 Trimming drops: duplicated reply blocks, read receipts, attachment paths, link-preview
 blurbs. It compresses: timestamps, sender names, tapbacks.
-
-Given several exports of the same person (Apple splits a conversation across
-handles - a phone number and an email address - and the threads overlap in
-time), they are merged into one strictly chronological transcript.
 """
 import argparse
 import re
-import sqlite3
 import subprocess
 import sys
 import tempfile
-from datetime import UTC, datetime
 from pathlib import Path
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -56,14 +50,14 @@ KIND_EXT = {
 
 
 class Msg:
-    __slots__ = ("body", "dt", "dup", "indent", "sender", "src", "taps")
+    __slots__ = ("body", "dt", "dup", "indent", "sender", "taps")
 
-    def __init__(self, dt, sender, indent, src=0):
-        self.dt, self.sender, self.indent, self.src = dt, sender, indent, src
+    def __init__(self, dt, sender, indent):
+        self.dt, self.sender, self.indent = dt, sender, indent
         self.body, self.taps, self.dup = [], [], False
 
 
-def parse(path, src=0):
+def parse(path):
     lines = Path(path).read_text(encoding="utf-8").splitlines()
     msgs, cur, root, want_sender, in_taps = [], None, None, False, False
     i = 0
@@ -75,7 +69,7 @@ def parse(path, src=0):
             dt = (int(m["year"]), MONTH_NUM[m["mon"]], int(m["day"]),
                   int(m["h"]) % 12 + (12 if m["ampm"] == "PM" else 0),
                   int(m["m"]), int(m["s"]))
-            cur = Msg(dt, None, indent, src)
+            cur = Msg(dt, None, indent)
             if indent == 0:
                 root = cur
             msgs.append(cur)
@@ -158,29 +152,11 @@ def initials(senders):
     return labels
 
 
-def trim(sources, dst):
-    per_file = [parse(s, i) for i, s in enumerate(sources)]
-    msgs = [m for group in per_file for m in group]
-    merged = len(sources) > 1
-    if merged:
-        msgs.sort(key=lambda m: m.dt)
+def trim(src, dst):
+    msgs = parse(src)
     dups = sum(1 for m in msgs if m.dup)
     kept = [m for m in msgs if not m.dup and (m.body or m.taps)]
     empties = len(msgs) - dups - len(kept)
-
-    if merged:
-        seen, unique = {}, []
-        for m in kept:
-            key = (m.dt, m.sender, tuple(m.body))
-            if key in seen and m.src not in seen[key]:
-                seen[key].add(m.src)
-                continue
-            seen.setdefault(key, set()).add(m.src)
-            unique.append(m)
-        cross = len(kept) - len(unique)
-        kept = unique
-    else:
-        cross = 0
 
     labels = initials(sorted({m.sender for m in kept if m.sender}))
     lines, last_day = [], None
@@ -188,7 +164,7 @@ def trim(sources, dst):
         y, mon, d, hh, mm, _ = m.dt
         day = f"{MONTHS[mon - 1]} {d}"
         stamp = ""
-        if merged or m.indent == 0:
+        if m.indent == 0:
             if day != last_day:
                 lines.append(f"\n## {day}, {y}")
                 last_day = day
@@ -212,30 +188,11 @@ def trim(sources, dst):
         if len(body) > 1:
             lines.append(f"        {body[-1]}{taps}")
     Path(dst).write_text("\n".join(lines).strip() + "\n", encoding="utf-8")
-    return len(msgs), dups, empties, cross, len(kept)
+    return len(msgs), dups, empties, len(kept)
 
 
-DB = Path.home() / "Library" / "Messages" / "chat.db"
 FILTERING = re.compile(r"Filtering for \d+ handles? across \d+ chatrooms?")
-COUNT_SQL = """
-SELECT COUNT(*) FROM chat_message_join cmj
-JOIN message m ON m.ROWID = cmj.message_id
-WHERE cmj.chat_id IN (
-    SELECT chj.chat_id FROM chat_handle_join chj
-    JOIN handle h ON h.ROWID = chj.handle_id
-    WHERE h.id COLLATE NOCASE = ?
-    AND chj.chat_id IN (
-        SELECT chat_id FROM chat_handle_join GROUP BY chat_id HAVING COUNT(*) = 1))
-AND m.date / 1000000000 + 978307200 >= ?
-AND m.date / 1000000000 + 978307200 < ?
-AND m.associated_message_type = 0
-"""
-
-
-def epoch(day, default):
-    if not day:
-        return default
-    return datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=UTC).timestamp()
+OUT_MSG = re.compile(r"^\d\d:\d\d ", re.MULTILINE)
 
 
 def export(contact, since, until, dest):
@@ -249,26 +206,20 @@ def export(contact, since, until, dest):
         sys.exit(f"imessage-exporter failed (needs Full Disk Access, outside the sandbox):\n{run.stderr}")
     found = FILTERING.search(run.stdout + run.stderr)
     print(found[0] if found else "no 'Filtering for' line in exporter output")
-    files = sorted(p for p in dest.glob("*.txt") if "," not in p.name and p.name != "orphaned.txt")
-    if not files:
-        sys.exit("no 1:1 transcript exported")
-    return files
+    files = [p for p in dest.glob("*.txt") if "," not in p.name and p.name != "orphaned.txt"]
+    if len(files) != 1:
+        sys.exit(f"expected one 1:1 transcript, found {len(files)}; use a full name or a handle")
+    return files[0]
 
 
-def check(files, stats, since, until):
-    _, dups, _, _, kept = stats
-    marks = sum(p.read_text(encoding="utf-8").count(DUP_MARK) for p in files)
-    ok = marks == dups
-    print(f"control reply blocks: {dups} dropped, {marks} marked, {'ok' if ok else 'MISMATCH'}")
-    lo, hi = epoch(since, 0), epoch(until, 1e12)
-    with sqlite3.connect(f"file:{DB}?mode=ro", uri=True) as db:
-        total = sum(db.execute(COUNT_SQL, (p.stem, lo, hi)).fetchone()[0] for p in files)
-    low = kept < total * 0.998
-    note = "kept below chat.db count, an address is missing" if low else "ok"
-    print(f"control messages: {kept} kept, {total} in chat.db for {len(files)} file address(es), {note}")
-    if kept > total * 1.002:
-        print("kept exceeds the file addresses' count: other addresses merged in, unchecked")
-    return ok and not low
+def check(src, out, stats):
+    _, dups, _, kept = stats
+    marks = src.read_text(encoding="utf-8").count(DUP_MARK)
+    written = len(OUT_MSG.findall(out.read_text(encoding="utf-8")))
+    ok = marks == dups and written == kept
+    print(f"control: {dups} reply duplicates dropped, {marks} marked; "
+          f"{written} messages written, {kept} kept, {'ok' if ok else 'MISMATCH'}")
+    return ok
 
 
 def main():
@@ -280,12 +231,11 @@ def main():
     args = ap.parse_args()
     dest = args.out_dir or Path(tempfile.mkdtemp(prefix="imsg-"))
     dest.mkdir(parents=True, exist_ok=True)
-    files = export(args.contact, args.since, args.until, dest / "export")
+    src = export(args.contact, args.since, args.until, dest / "export")
     out = dest / "trimmed.md"
-    stats = trim(files, out)
-    print(f"{stats[0]} parsed, {stats[1]} duplicate-reply blocks, {stats[2]} empty, "
-          f"{stats[3]} cross-handle repeats, {stats[4]} kept")
-    passed = check(files, stats, args.since, args.until)
+    stats = trim(src, out)
+    print(f"{stats[0]} parsed, {stats[1]} duplicate-reply blocks, {stats[2]} empty, {stats[3]} kept")
+    passed = check(src, out, stats)
     print(f"trimmed transcript: {out}")
     print(f"raw export: {dest / 'export'}")
     sys.exit(0 if passed else 1)

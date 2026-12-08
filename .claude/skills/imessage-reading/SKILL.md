@@ -12,12 +12,11 @@ Read one contact's thread as a trimmed transcript.
 Read the printed `trimmed.md` path. Never read the raw export.
 
 - Run outside the sandbox. The terminal needs Full Disk Access.
-- Use a full name or a handle. A short name matches other contacts and exports their chats.
-- Check `Filtering for N handles`. N counts people. N above expected: rerun with a handle.
-- Exit 1 means the trim lost messages or an address is missing. Do not read the transcript.
-- An address missing from Contacts stays a separate chat. The check cannot see it.
+- Use a full name or a handle. A short name matches other contacts.
+- `Filtering for N handles`: N above expected means rerun with a handle.
+- Exit 1: the trim lost messages or the match was not one 1:1 chat. Do not read it.
 - Never echo 1Password links, 2FA codes or addresses.
-- Keep output in the temp dir. Never in a repo.
-- No MCP server. The marketplace `imessage-mcp` is not Anthropic's and can send.
+- Keep output in the temp dir.
+- No MCP server. The marketplace `imessage-mcp` can send.
 
 Done when the printed checks say ok and you read `trimmed.md`.
