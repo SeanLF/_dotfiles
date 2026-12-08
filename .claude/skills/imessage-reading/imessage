@@ -3,20 +3,23 @@
 #USAGE flag "--since <date>" help="First day included, YYYY-MM-DD"
 #USAGE flag "--until <date>" help="First day excluded, YYYY-MM-DD"
 #USAGE flag "--out-dir <dir>" help="Default: a new temp dir"
+#USAGE flag "--chat <name>" help="Pick one exported chat by file name without .txt; use when several match"
+#USAGE flag "--keep-raw" help="Keep the raw export (other people's messages) for debugging"
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
 # ///
 """Export one contact's iMessage thread with imessage-exporter and trim it for LLM reading.
 
-Exports to a new scratch dir, trims, checks that the trim lost no messages,
-and prints where the output went.
+Exports to a new scratch dir, trims, checks that the trim lost no messages or
+body lines, deletes the raw export unless --keep-raw, and prints where the output went.
 
 Trimming drops: duplicated reply blocks, read receipts, attachment paths, link-preview
-blurbs. It compresses: timestamps, sender names, tapbacks.
+title and blurb lines. It compresses: timestamps, sender names, tapbacks.
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -114,9 +117,15 @@ def parse(path):
     return msgs
 
 
+def split_preview(lines):
+    if len(lines) > 2 and PREVIEW_NOISE.match(lines[0]):
+        return lines[:1] + lines[3:], lines[1:3]
+    return list(lines), []
+
+
 def render_body(msg):
     out = []
-    for ln in msg.body:
+    for ln in split_preview(msg.body)[0]:
         e = EDITED.match(ln)
         if e:
             if out:
@@ -129,12 +138,7 @@ def render_body(msg):
             ext = "." + name.rsplit(".", 1)[-1].lower() if "." in name else ""
             out.append(f"[{KIND_EXT.get(ext, 'file')}: {name}]")
             continue
-        m = TS.match(ln)
-        if m and m["rest"].strip():
-            ln = m["rest"].strip()
         out.append(ln)
-    if out and PREVIEW_NOISE.match(out[0]) and len(out) > 2:
-        out = out[:2]
     return out
 
 
@@ -199,7 +203,7 @@ FILTERING = re.compile(r"Filtering for \d+ handles? across \d+ chatrooms?")
 OUT_MSG = re.compile(r"^\d\d:\d\d ", re.MULTILINE)
 
 
-def export(contact, since, until, dest):
+def export(contact, since, until, dest, chat):
     cmd = ["imessage-exporter", "-f", "txt", "-t", contact, "-o", str(dest), "--no-progress"]
     if since:
         cmd += ["-s", since]
@@ -210,19 +214,42 @@ def export(contact, since, until, dest):
         sys.exit(f"imessage-exporter failed (needs Full Disk Access, outside the sandbox):\n{run.stderr}")
     found = FILTERING.search(run.stdout + run.stderr)
     print(found[0] if found else "no 'Filtering for' line in exporter output")
-    files = [p for p in dest.glob("*.txt") if "," not in p.name and p.name != "orphaned.txt"]
+    pool = sorted(p for p in dest.glob("*.txt") if p.name != "orphaned.txt")
+    if chat:
+        files = [p for p in pool if p.stem == chat]
+        pool_hint = "no exported chat is named that"
+    else:
+        files = [p for p in pool if "," not in p.name]
+        pool = files or pool
+        pool_hint = "expected one 1:1 chat"
     if len(files) != 1:
-        sys.exit(f"expected one 1:1 transcript, found {len(files)}; use a full name or a handle")
+        names = "\n".join(f"  {p.stem}" for p in pool)
+        sys.exit(f"{pool_hint}, found {len(files)}; pass --chat <name> with one of:\n{names}")
     return files[0]
 
 
 def check(src, out, stats):
     _, dups, _, kept = stats
-    marks = src.read_text(encoding="utf-8").count(DUP_MARK)
-    written = len(OUT_MSG.findall(out.read_text(encoding="utf-8")))
-    ok = marks == dups and written == kept
+    raw = src.read_text(encoding="utf-8")
+    text = out.read_text(encoding="utf-8")
+    marks = raw.count(DUP_MARK)
+    written = len(OUT_MSG.findall(text))
+    lost = []
+    for m in parse(src):
+        if m.dup:
+            continue
+        body = split_preview(m.body)[0]
+        for ln, nxt in zip(body, body[1:] + [""]):
+            if ATTACH.match(ln) or EDITED.match(nxt):
+                continue
+            e = EDITED.match(ln)
+            want = e["text"] if e else ln
+            if want not in text:
+                lost.append(want)
+    ok = marks == dups and written == kept and not lost
     print(f"control: {dups} reply duplicates dropped, {marks} marked; "
-          f"{written} messages written, {kept} kept, {'ok' if ok else 'MISMATCH'}")
+          f"{written} messages written, {kept} kept, {len(lost)} body lines lost, "
+          f"{'ok' if ok else 'MISMATCH'}")
     return ok
 
 
@@ -230,13 +257,21 @@ def main():
     env = os.environ.get
     dest = Path(env("usage_out_dir")) if env("usage_out_dir") else Path(tempfile.mkdtemp(prefix="imsg-"))
     dest.mkdir(parents=True, exist_ok=True)
-    src = export(env("usage_contact"), env("usage_since"), env("usage_until"), dest / "export")
-    out = dest / "trimmed.md"
-    stats = trim(src, out)
-    print(f"{stats[0]} parsed, {stats[1]} duplicate-reply blocks, {stats[2]} empty, {stats[3]} kept")
-    passed = check(src, out, stats)
-    print(f"trimmed transcript: {out}")
-    print(f"raw export: {dest / 'export'}")
+    raw_dir = Path(tempfile.mkdtemp(prefix="export-", dir=dest))
+    keep_raw = env("usage_keep_raw") in ("true", "1")
+    passed = None
+    try:
+        src = export(env("usage_contact"), env("usage_since"), env("usage_until"), raw_dir, env("usage_chat"))
+        out = dest / "trimmed.md"
+        stats = trim(src, out)
+        print(f"{stats[0]} parsed, {stats[1]} duplicate-reply blocks, {stats[2]} empty, {stats[3]} kept")
+        passed = check(src, out, stats)
+        print(f"trimmed transcript: {out}")
+    finally:
+        if keep_raw or passed is False:
+            print(f"raw export kept: {raw_dir}")
+        else:
+            shutil.rmtree(raw_dir)
     sys.exit(0 if passed else 1)
 
 

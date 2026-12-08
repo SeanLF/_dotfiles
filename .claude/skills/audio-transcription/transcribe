@@ -7,6 +7,7 @@ set -euo pipefail
 
 input=${usage_file:?}
 lang=${usage_lang:?}
+case $input in /*) ;; *) input=./$input ;; esac
 [ -f "$input" ] || {
   echo "no such file: $input" >&2
   exit 1
@@ -21,5 +22,9 @@ afinfo "$work/audio.wav" | grep 'estimated duration' >&2
 (cd "$work" && mlx_audio.stt.generate --model mlx-community/cohere-transcribe-2.0-8bit --audio audio.wav \
   --output-path audio --format txt --language "$lang" >&2)
 
-cat "$work/audio.txt"
-echo
+text=$(cat "$work/audio.txt" 2>/dev/null || true)
+[[ -n ${text//[[:space:]]/} ]] || {
+  echo "no speech found" >&2
+  exit 1
+}
+printf '%s\n' "$text"
