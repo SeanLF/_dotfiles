@@ -1,6 +1,6 @@
 ---
 name: delegating-runs
-description: Use before you brief a subagent, split work into runs, pick a run's model, run work in parallel, land a run, open or close a GitHub issue, or do a retro. The repo's how-we-make-work skill adds its facts.
+description: Use before you brief a run that edits files, split work into runs, pick a run's model, run work in parallel, land a run, open or close a GitHub issue, or do a retro. The repo's how-we-make-work skill adds its facts.
 ---
 
 # Delegating runs
@@ -20,28 +20,27 @@ Card: `templates/card.md`.
 
 ## Runs
 
-- Build only what no library covers. No shims for our own old names.
-- Leave touched files cleaner. A bigger cleanup is a tracker item.
-- Tests: `real-world-testing`. Depth: `verifying-changes`.
+- A bigger cleanup goes in the run's report as a proposed tracker item.
+- No shims for our own old names.
 - One run: one item, branch, worktree, agent, landing. One layer per run. Refactor ≠ behaviour change. A few lines: the lead does it.
 - Models: Haiku/luna for mechanical work with a grep or test oracle. Sonnet/terra to port, wire or restructure against a card. Opus/sol for the lead, new seams, runs without an oracle.
+- Effort: set per run. Medium by default, high only for judgment-heavy runs. It moves cost more than model choice.
 
 ## Lanes
 
 - Three editing runs maximum, disjoint files, one per conflict zone.
 - The lead makes the worktrees. Not Agent-tool isolation: it deletes the worktree when a run stops with no change.
-- Stop and remove only what you started, by PID or worktree path.
 - No `git stash`: worktrees share it. Commit before a rebase.
 
 ## Landing
 
 - One run at a time through the gate. Land each layer when green.
 - The lead reads rule-file diffs: hooks, lint and test config, task runners, `.claude/`, AGENTS.md.
-- A run's report is a claim until the lead checks it.
-- A finding is a tracker item, not a new agent.
+- A finding goes in the report as a proposed tracker item, not a new agent. Open an issue only when Sean asks.
+- Stop and remove only what you started, by PID or worktree path.
 - GitHub: labels `decision` and `area:*` only. Set blocked-by. Project Status: Todo, In Progress, In Review, Done. `Closes #N` in the run's commit, plus `gh issue close N`: the wt merge commit has no body.
 - wt: user hooks are in `~/.config/worktrunk/config.toml` (not in git). `--no-remove` lands a layer early. Approve a changed project hook only on main. Never `-y` after a branch changed `.config/wt.toml`.
 
 ## Retro
 
-Only git history, ledgers and ccusage: runs per item, re-briefs, gate failures, overrides, cost per landed run. A number with no source is missing.
+Only git history, ledgers and `npx -y ccusage@20`: runs per item, re-briefs, gate failures, overrides, cost per landed run. A number with no source is missing.

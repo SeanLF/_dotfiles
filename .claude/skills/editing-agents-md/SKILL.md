@@ -31,7 +31,7 @@ Stop at the first rung that fits.
 - Imperative, specific: "Use `uv pip`, never `pip`." Not "if X, consider Y"; that is followed less.
 - No history; the why goes in the commit. One reason clause only if the rule looks arbitrary.
 - Every link says when to read it.
-- Repeat a rule in no second file. Point `CLAUDE.md` and `GEMINI.md` at `AGENTS.md` by symlink or `@AGENTS.md`.
+- Repeat a rule in no second file. Where `CLAUDE.md` or `GEMINI.md` would only duplicate `AGENTS.md`, point it there by symlink or `@AGENTS.md`.
 - Tag `[lint: <id>]` or `[review]` only above about 20 rules, and only if a test checks the tags.
 
 ## Smells
@@ -39,7 +39,7 @@ Stop at the first rung that fits.
 - Lint leakage: cut to the reason plus the rule id.
 - Context bloat: no setup, product docs or overviews. Root file under 200 lines.
 - Conflict: before adding, grep for the opposite in nested and user-level files.
-- Stale rule near your edit: verify it and fix it in the same diff.
+- Stale rule near your edit: flag it in the report; fix it only when the fix is in the edit's scope.
 
 ## Placement
 
@@ -48,6 +48,7 @@ User-level files get the strictest budget: only preferences true in every repo. 
 ## Audit
 
 - Judge only commits after the rule landed: `git log --reverse -S '<rule text>' -- AGENTS.md | head -1`.
-- Retire a rule by replaying a past failure with and without it. A compliance audit cannot show a rule is still needed.
+- Retire a rule only if its need is in doubt: replay one past failure with and without it. A compliance audit cannot show need.
+- Judge a file against the vendor's per-model prompting guide and the harness's own prompt, not adherence meters.
 
 Done when no rung 1 to 3 fits, no loaded file contradicts the rule, every touched path, command and link still resolves, and the file is shorter or you can name what the added bytes buy.

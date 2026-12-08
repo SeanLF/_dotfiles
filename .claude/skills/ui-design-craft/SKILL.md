@@ -10,7 +10,7 @@ Chrome that is calm, spacious, identical across pages, with meaning never carrie
 
 ## Status
 
-- Status = shape-distinct glyph + colour + word: `✓ Healthy / ▲ Degraded / ✕ Down`. Must survive greyscale. Never icon-only.
+- Status = shape-distinct glyph + colour + word: `✓ Healthy / ▲ Degraded / ⊗ Down`. Must survive greyscale. Never icon-only.
 - Glyphs: check, triangle, circle-x, info only.
 - Bare dot only for presence (online, unread).
 - Red/amber/green for operational status only. Ordinal scales use a shape meter or weight. At most 3-4 status colours per screen.
@@ -22,7 +22,7 @@ Chrome that is calm, spacious, identical across pages, with meaning never carrie
 - Space 4/8/12/16/24/32/40/48/64. Radius 6 inputs and buttons, 8 cards, pill badges. No 3px.
 - Motion 150/200/300ms, one easing.
 - Focus: `box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent)`. Accent on bg >= 3:1.
-- Type: serif for headlines, mono or sans for chrome, labels, data. Metadata always mono, headline always serif. Never Georgia or Times as body. UI scale separate from, and tighter than, reading scale.
+- Type: mono or sans for chrome, labels, data; serif only per Editorial. Never Georgia or Times as body. UI scale separate from, and tighter than, reading scale.
 
 ## Components
 
@@ -40,17 +40,17 @@ Chrome that is calm, spacious, identical across pages, with meaning never carrie
 
 - Full-width hairlines over a ~60-68ch prose column.
 - Accent only on hovered links, a live signal, one word. Never on rules.
-- Cool paper, rare warm accent. Drop caps and pull-quotes only for long prose.
-- `text-wrap: pretty` body, `balance` headlines. Link underline draws via `background-size`. Honour `prefers-reduced-motion`.
+- Cool paper, rare warm accent. Editorial pages only: serif headlines, mono metadata, drop caps and pull-quotes (long prose only). Apps and dashboards get none.
+- `text-wrap: pretty` body, `balance` headlines. Link underline draws via `background-size`.
 
 ## Multi-page chrome
 
-- Build early a script that diffs `getComputedStyle` of shared elements across all pages. Report diverging properties only. Skip inherited font props on textless containers. Tag a deliberate exception in the script; an untagged divergence is drift to fix.
+- Only for a site where 3 or more pages share chrome: diff `getComputedStyle` of shared elements across pages, in the repo's existing test tooling (e.g. Playwright), not a new script. Report diverging properties only. Skip inherited font props on textless containers. Tag a deliberate exception; an untagged divergence is drift to fix.
 - The diff misses `gap`, `line-height`, glyph `font-family`, cluster spacing. Screenshot after structural edits.
 - Chrome containers: `line-height: normal`. The tallest control sets bar height.
-- Theme toggle: System -> Light -> Dark -> System, default System, live-follows `matchMedia` change. Store in `localStorage`, not a cookie. Sync inline `<head>` script sets the theme attribute before first paint. Button shows glyph + word + stateful `aria-label` ("Theme: System, activate for Light"). Hit area >= 24px.
+- Theme toggle: System -> Light -> Dark -> System, default System, live-follows `matchMedia` change. Store in `localStorage`, not a cookie. Sync inline `<head>` script sets the theme attribute before first paint. Button shows glyph + word + stateful `aria-label` ("Theme: System, activate for Light").
 - Lighthouse: inline critical CSS per page. One tokens file at source, composed per page at render. Fonts at a content-hashed path, `immutable` cache. No base64 fonts.
 - Fragment page that must open standalone: wrap in a full document with charset, viewport, `body{margin:0}`.
 - Stripe focus CSS and Dashboard metrics are not public; "Stripe values" are folklore. Linear and Raycast values are scraped. Confirm layout numbers in vendor docs or devtools.
 
-Done when every status survives greyscale, the cross-page style diff is empty or tagged, and every number comes from vendor docs or devtools.
+Done when every status survives greyscale, the cross-page style diff is empty or tagged, and every number comes from this skill, the repo's tokens, vendor docs or devtools.

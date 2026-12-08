@@ -1,20 +1,20 @@
 ---
 name: setup-project
-description: Use when starting a repo, or when asked whether a repo's guardrails, hooks, gates, feedback loop or observability are set up right ("add guardrails", "why is the hook slow", "audit this repo"). Eight properties each of Sean's repos must hold and a read-only audit against them; each gap ships as its own run.
+description: Use when starting a repo, or when asked whether a repo's guardrails, hooks, gates, feedback loop or observability are set up right ("add guardrails", "audit this repo"). Eight properties each of Sean's repos must hold and a read-only audit against them; each gap ships as its own run.
 ---
 
 # Setting up a project
 
-The properties are fixed; the stack decides how. Each check is a mise task over a maintained, pinned tool. A new script or regex parser needs a reason.
+The properties are fixed; the stack decides how. Each check runs as one command (a mise task or a lefthook command) over a maintained, pinned tool. A new script or regex parser needs a reason.
 
 Checks fail closed. Each has one named override that leaves a trace: an env var plus a reason in the commit. A frequent override means a wrong rule.
 
 ## Audit
 
-- Read-only. A new repo gets the same audit; every row is a gap.
+- Read-only. A repo Sean calls a toy gets the report only, no runs, unless asked. A new repo gets the same audit; every row is a gap.
 - One row per property: its check, or the gap. Mark each repo-written check "seen red" or "unproven".
-- Proving a check is a separate run, on Sean's go, in a throwaway worktree. Never for property 5. A third-party tool needs only proof that it runs and blocks.
-- Each gap is one run, in property order. Property 2 first.
+- Proving a check is a separate run, in a throwaway worktree. Never for property 5. A third-party tool needs only proof that it runs and blocks.
+- Each gap is one run. Property 2 first.
 
 ## Properties
 

@@ -9,12 +9,10 @@ metadata:
 
 # Verifying changes
 
-Run the cheapest check that can see what the diff changed. Stop there. Each layer costs about ten times the one before.
+Run the cheapest check that can see what the diff changed. Stop there.
 
-- Repo commands first: Makefile, `package.json`, justfile, mise tasks, AGENTS.md.
 - Reading code does not verify visual or UX work. Render it.
 - Tests: `real-world-testing`.
-- While iterating, run the nearest test. The full suite is the pre-push or CI job.
 
 | Layer | Check | Examples |
 | --- | --- | --- |
@@ -36,10 +34,10 @@ Run the cheapest check that can see what the diff changed. Stop there. Each laye
 | Shell script, dotfile | 1, run once. Launchd, brew, mise: layer 5 | 6 |
 | CI workflow | 1. Push only if triggers or permissions changed | 2 |
 | Config, routing, env | 5 | 6 |
-| Docs, skills | 1: links resolve, it renders | 2 up |
+| Docs, skills | 1: links resolve, it renders. Run or check each command, path and flag it names | 2 up |
 
 - A mixed diff needs the highest layer among its kinds, only for the files of that kind.
 - Behaviour across two processes with no test running both: layer 5.
-- A change a reader sees: layer 5, real data, 1280 and 390 px, light and dark. Compare element by element with the approved reference. The reference wins over the code.
+- Where the table says 5 for a change a reader sees: real data, 1280 and 390 px, light and dark. Compare element by element with the approved reference. The reference wins over the code.
 
 Done when the report names the layer you stopped at and why the next was not needed. Name each required layer that did not run, with its exact command. Skipped is not passed. A check that printed advice did not run.
