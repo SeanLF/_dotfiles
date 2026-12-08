@@ -4,6 +4,8 @@ tap "tbvdm/tap"
 brew "act"
 # Static checker for GitHub Actions workflow files
 brew "actionlint"
+# Automatic Language-Agnostic Subtitle Synchronization
+brew "alass"
 # Library for command-line editing
 brew "readline"
 # Bourne-Again SHell, a UNIX command interpreter
@@ -20,6 +22,8 @@ brew "curl"
 brew "delve"
 # File comparison utilities
 brew "diffutils"
+# Embeddable SQL OLAP Database Management System
+brew "duckdb"
 # Modern, maintained replacement for ls
 brew "eza"
 # Play, record, convert, and stream select audio and video codecs
@@ -32,6 +36,8 @@ brew "findutils"
 brew "fzf"
 # GNU awk utility
 brew "gawk"
+# Multi-platform software reverse engineering framework
+brew "ghidra"
 # Distributed revision control system
 brew "git"
 # Quickly rewrite git repository history
@@ -48,6 +54,8 @@ brew "goreleaser"
 brew "grep"
 # HTTP load generator, ApacheBench (ab) replacement
 brew "hey"
+# Command-line benchmarking tool
+brew "hyperfine"
 # Command-line tool to export and inspect local iMessage database
 brew "imessage-exporter"
 # Update of iperf: measures TCP, UDP, and SCTP bandwidth
@@ -60,6 +68,8 @@ brew "libarchive"
 brew "libyaml"
 # LLM inference in C/C++
 brew "llama.cpp"
+# Fast, async, resource-friendly link checker
+brew "lychee"
 # Utility for directing compilation
 brew "make"
 # Mac App Store command-line interface
@@ -70,6 +80,8 @@ brew "media-control"
 brew "mercury-cli"
 # Polyglot runtime manager (asdf rust clone)
 brew "mise"
+# Matroska media files manipulation tools
+brew "mkvtoolnix"
 # Deep clean and optimize your Mac
 brew "mole"
 # Free (GNU) replacement for the Pico text editor
@@ -84,6 +96,8 @@ brew "oasdiff"
 brew "odiff"
 # OpenBSD freely-licensed SSH connectivity tools
 brew "openssh"
+# Vulnerability scanner which uses the OSV database
+brew "osv-scanner"
 # Swiss-army knife of markup format conversion
 brew "pandoc"
 # Shell command parallelization utility
@@ -94,12 +108,16 @@ brew "perl"
 brew "poppler"
 # Convert bitmaps to vector graphics
 brew "potrace"
+# Reverse engineering framework
+brew "radare2"
 # Fast command-line bittorrent client and server
 brew "rqbit"
 # Utility that provides fast incremental file transfer
 brew "rsync"
 # Compressed read-only file system for Linux
 brew "squashfs"
+# Change macOS audio source from the command-line
+brew "switchaudio-osx"
 # CLI for generating a Software Bill of Materials from container images
 brew "syft"
 # Send macOS User Notifications from the command-line
@@ -110,10 +128,16 @@ brew "tesseract"
 brew "tmux"
 # Vulnerability scanner for container images, file systems, and Git repos
 brew "trivy"
+# Extract files from InstallShield cabinet files
+brew "unshield"
 # Your CLI home video recorder
 brew "vhs"
 # Vi 'workalike' with many additional features
 brew "vim"
+# Network analyzer and capture tool - without graphical user interface
+brew "wireshark"
+# CLI for Git worktree management, designed for parallel AI agent workflows
+brew "worktrunk"
 # Generate your Xcode project from a spec file and your folder structure
 brew "xcodegen"
 # Command-line tool to install and switch between multiple versions of Xcode
@@ -137,8 +161,6 @@ cask "chatgpt"
 cask "claude"
 # Voice and text chat software
 cask "discord"
-# Terminal emulator that uses platform-native UI and GPU acceleration
-cask "ghostty"
 # Desktop client for GitHub repositories
 cask "github"
 # Web browser
@@ -167,6 +189,7 @@ mas "1Password for Safari", id: 1569813296
 mas "Asobi", id: 6754204833
 mas "Consent-O-Matic", id: 1606897889
 mas "Flighty", id: 1358823008
+mas "KakaoTalk", id: 869223134
 mas "TestFlight", id: 899247664
 mas "WhatsApp", id: 310633997
 mas "Xcode", id: 497799835
