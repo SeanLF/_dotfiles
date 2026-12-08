@@ -3,16 +3,13 @@
   "type": "array",
   "items": {
     "type": "object",
-    "required": ["date", "mistake", "count"],
+    "required": ["mistake", "count"],
     "additionalProperties": false,
     "properties": {
-      "date": {
-        "type": "string",
-        "format": "date"
-      },
       "mistake": {
         "type": "string",
-        "minLength": 1
+        "minLength": 1,
+        "maxLength": 120
       },
       "count": {
         "type": "integer",
@@ -23,14 +20,16 @@
         "minLength": 1,
         "not": {
           "pattern": "^\\s*([Tt][Oo][Dd][Oo]|[Tt][Bb][Dd]|[Nn][Ee][Ee][Dd][Ss]|[Nn][Oo][Nn][Ee]|-|—)"
-        }
+        },
+        "maxLength": 120
       },
       "no_matcher": {
         "type": "string",
         "minLength": 1,
         "not": {
           "pattern": "^\\s*([Tt][Oo][Dd][Oo]|[Tt][Bb][Dd]|[Nn][Ee][Ee][Dd][Ss]|[Nn][Oo][Nn][Ee]|-|—)"
-        }
+        },
+        "maxLength": 120
       }
     },
     "if": {
