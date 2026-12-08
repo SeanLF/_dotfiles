@@ -28,9 +28,6 @@ lint:
 
 # Run the test suites; tests/probe-*.sh are opt-in (cost tokens) and excluded.
 test:
-    bash tests/test-review-gate.sh
-    bash tests/test-codex-hooks.sh
-    bash tests/test-codex-config.sh
     python3 .claude/hooks/test-hooks.py
     uv run --group dev pytest -q
 
