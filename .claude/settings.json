@@ -1,7 +1,13 @@
 {
   "cleanupPeriodDays": 60,
   "permissions": {
-    "deny": ["Bash(git push --no-verify *)", "Bash(git push * --no-verify*)"],
+    "deny": [
+      "Bash(git push --no-verify *)",
+      "Bash(git push * --no-verify*)",
+      "Skill(anthropic-skills:google-workspace)",
+      "Skill(anthropic-skills:import-memory)",
+      "Skill(anthropic-skills:skill-creator)"
+    ],
     "defaultMode": "auto"
   },
   "model": "opus[1m]",
@@ -141,35 +147,17 @@
     "cc-plugin-you-should-know@builtin": false,
     "context7@anthropic-plugin-directory": true,
     "claude-md-management@anthropic-plugin-directory": true,
-    "linkedin-mcp-server@linkedin-mcp-server": true,
+    "linkedin-mcp-server@linkedin-mcp-server": false,
     "posthog@posthog": false,
     "via@via-claude-code": true,
     "emil@emilkowalski": false,
     "impeccable@impeccable": false
   },
   "extraKnownMarketplaces": {
-    "marketingskills": {
-      "source": {
-        "source": "github",
-        "repo": "coreyhaines31/marketingskills"
-      }
-    },
-    "openai-codex": {
-      "source": {
-        "source": "github",
-        "repo": "openai/codex-plugin-cc"
-      }
-    },
     "typesafe-ai": {
       "source": {
         "source": "github",
         "repo": "typesafe-ai/skills"
-      }
-    },
-    "linkedin-mcp-server": {
-      "source": {
-        "source": "github",
-        "repo": "stickerdaniel/linkedin-mcp-server"
       }
     },
     "posthog": {

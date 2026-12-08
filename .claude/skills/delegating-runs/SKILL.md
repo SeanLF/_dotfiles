@@ -1,6 +1,6 @@
 ---
 name: delegating-runs
-description: Use before handing work to a subagent, writing a task card, splitting work into runs, choosing Haiku, Sonnet or Opus for a run, starting parallel runs, landing a run's branch, or when asked for a retro on how runs went, in any of Sean's repos. The lead's pre-flight, sizing, models, lanes, run hygiene, landing, retro. The repo's own skill adds its tracker, commands, layers and conflict zones.
+description: Use before handing work to a subagent, writing a task card, splitting work into runs, choosing Haiku, Sonnet or Opus for a run, starting parallel runs, starting or closing a GitHub issue, landing a run's branch with wt, or when asked for a retro on how runs went, in any of Sean's repos. The lead's pre-flight, sizing, models, lanes, run hygiene, landing, issue states, worktrunk, retro. The repo's own skill adds its tracker, commands, layers and conflict zones.
 ---
 
 # Delegating runs
@@ -26,7 +26,7 @@ The card follows `templates/card.md`.
 - Zero-day design: no compatibility aliases or shims for our own old names.
 - Boy scout rule: every file a run edits is left cleaner than it was found. A bigger cleanup becomes its own tracker item, and the run's report says so.
 - Tests where the behaviour lives, at the lowest layer that sees it; one that fails without the change. A flaky test gets a tracker item, never a rerun or a longer timeout.
-- A UI change is shown, not described: a screenshot, after the lower checks pass.
+- A UI change is shown, not described: screenshots at 1280 and 390, light and dark, after the lower checks pass.
 
 ## Sizing
 
@@ -57,6 +57,23 @@ The card follows `templates/card.md`.
 - What a run reports is a claim until the lead re-checks it.
 - The closed item says what changed and what stops working.
 - A finding becomes a tracker item, not a new agent.
+
+## GitHub Issues, where the repo uses them
+
+- One issue per run. Labels only for `decision` (waits for Sean's yes) and `area:*`. Set "blocked by" relations.
+- With a GitHub Project: Status (Todo, In Progress, In Review, Done), Size (runs), Lane (A, B, C). The lead moves Status: In Progress when a run starts, In Review when its branch is ready, Done when it lands. `gh project item-edit <n> --owner SeanLF --url <issue url> --field Status --value "In Progress"`.
+- Close from the run's own commit (`Closes #N`), and with `gh issue close N` at the landing: `Closes #N` fires only when it reaches main on GitHub, and wt's merge commit has no body.
+
+## Worktrunk, where the repo lands with `wt`
+
+The user hooks live in `~/.config/worktrunk/config.toml` (local, untracked), one `[projects."github.com/SeanLF/<repo>"]` block per repo.
+
+- Start: `wt switch --create issue-N`; the worktree is `.claude/worktrees/issue-N`.
+- Land: `wt merge -b issue-N`. It rebases onto main, runs the pre-merge hooks, merges `--no-squash --no-ff`, runs pre-remove (kills what the worktree left running) and post-merge (installs in the main checkout), then removes the worktree and branch.
+- Land a layer early with `--no-remove` and carry on in the same worktree on the new main; the last chunk merges without it.
+- Merge checks are user hooks, never project hooks: an unapproved project hook is skipped silently where wt can't prompt, and a branch can edit its own project hooks. Gate tasks pin `MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml`, so a branch's `mise.local.toml` can't replace a task.
+- If wt asks to approve a changed project hook, accept only main's own. Never `-y` on a branch that changed `.config/wt.toml`.
+- A rebase conflict stops in the builder's worktree: resolve it there, rerun.
 
 ## Retro, when asked
 
