@@ -7,7 +7,7 @@ description = "Apply every auto-fixer over all tracked files"
 run = "lefthook run fmt --all-files --no-auto-install"
 
 [tasks.test]
-description = "Run the test suites; tests/probe-*.sh cost tokens and stay opt-in"
+description = "Run the tests; probes cost tokens and run only with pytest -m probe"
 run = ["uv run --group dev pytest -q -n auto"]
 
 [tasks.dry-run]
