@@ -1,9 +1,10 @@
 {
-  "cleanupPeriodDays": 100000,
+  "cleanupPeriodDays": 60,
   "permissions": {
     "deny": ["Bash(git push --no-verify *)", "Bash(git push * --no-verify*)"],
     "defaultMode": "auto"
   },
+  "model": "opus[1m]",
   "disableClaudeAiConnectors": true,
   "hooks": {
     "UserPromptSubmit": [
@@ -105,6 +106,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "~/.claude/hooks/rex-session-start.sh",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
             "timeout": 5
           }
@@ -137,10 +147,12 @@
     "swift-lsp@claude-plugins-official": false,
     "codex@openai-codex": false,
     "typesafe@typesafe-ai": false,
-    "via@claude-code-subagent-harnesses": true,
     "cc-plugin-you-should-know@builtin": false,
     "context7@anthropic-plugin-directory": true,
-    "claude-md-management@anthropic-plugin-directory": true
+    "claude-md-management@anthropic-plugin-directory": true,
+    "linkedin-mcp-server@linkedin-mcp-server": true,
+    "posthog@posthog": false,
+    "via@via-claude-code": true
   },
   "extraKnownMarketplaces": {
     "marketingskills": {
@@ -161,10 +173,22 @@
         "repo": "typesafe-ai/skills"
       }
     },
-    "claude-code-subagent-harnesses": {
+    "linkedin-mcp-server": {
       "source": {
         "source": "github",
-        "repo": "SeanLF/claude-code-subagent-harnesses"
+        "repo": "stickerdaniel/linkedin-mcp-server"
+      }
+    },
+    "posthog": {
+      "source": {
+        "source": "github",
+        "repo": "PostHog/ai-plugin"
+      }
+    },
+    "via-claude-code": {
+      "source": {
+        "source": "github",
+        "repo": "SeanLF/via-claude-code"
       },
       "autoUpdate": true
     }
@@ -172,7 +196,7 @@
   "feedbackDrafts": "off",
   "subagentPromptCacheTtl": "1h",
   "pluginConfigs": {
-    "via@claude-code-subagent-harnesses": {
+    "via@via-claude-code": {
       "options": {
         "timeoutMinutes": 55
       }
@@ -188,5 +212,33 @@
   "inputNeededNotifEnabled": false,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
+  "autoMode": {
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured",
+      "**Cloud provider(s)**: None configured",
+      "**Repository visibility**: assume private unless the remote host and repo name indicate otherwise, or a visibility check in the transcript shows public",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: None configured",
+      "**Default / protected branches**: (unknown — origin/HEAD unset; no remotes configured for this repo)",
+      "**CI/CD deploy targets**: None configured",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine or CI runner with open internet",
+      "**Source control**: The trusted repo only — this repo has no remotes configured (no additional orgs configured)",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: None configured",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: software development",
+      "**Trusted repo**: The git repository the agent started in (its working directory) — no remotes are configured for this repo, so there is no remote trust scope to extend beyond the local checkout",
+      "**Org-specific CLIs**: None configured"
+    ]
+  },
   "voiceEnabled": true
 }
