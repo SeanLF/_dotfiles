@@ -46,17 +46,21 @@ def emit(**specific):
 def drop_heredocs(command):
     kept = []
     marker = None
+    body = []
     for line in command.split("\n"):
         if marker is not None:
             if line.strip(" \t") == marker:
                 marker = None
+                body = []
+            else:
+                body.append(line)
             continue
         found = HEREDOC.search(line)
         if found:
             marker = re.sub(r"^<<-?[ \t]*", "", found.group(0)).replace('"', "").replace("'", "")
             line = line[: found.start()]
         kept.append(line)
-    return "\n".join(kept)
+    return "\n".join(kept + body)
 
 
 def is_git_commit(segment):

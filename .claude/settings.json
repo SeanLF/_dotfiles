@@ -214,7 +214,7 @@
       "**CI/CD deploy targets**: None configured",
       "**Network posture**: None configured",
       "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine or CI runner with open internet",
-      "**Source control**: the trusted repo and its configured remotes (Sean's own GitHub account, SeanLF)",
+      "**Source control**: the trusted repo and its remotes under github.com/SeanLF/",
       "**Trusted internal domains**: None configured",
       "**Trusted cloud buckets**: None configured",
       "**Key internal services**: None configured",
@@ -226,7 +226,7 @@
       "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
       "### User-specific",
       "**Primary use of Claude Code**: software development",
-      "**Trusted repo**: the git repository the agent started in, including its configured remotes",
+      "**Trusted repo**: the git repository the agent started in, and its remotes under github.com/SeanLF/",
       "**Org-specific CLIs**: None configured"
     ]
   },
