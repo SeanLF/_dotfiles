@@ -1,16 +1,10 @@
 - mistake: A git hook skipped a trusted repo's lefthook checks when lefthook was off PATH.
-  count: 2
   check: The review-gate suite refuses commit, push and merge with no lefthook on PATH.
 - mistake: Asked Sean whether to commit finished local work.
-  count: 3
   no_matcher: AGENTS.md grants commits, replacing the harness default that caused it.
 - mistake: Hand-rolled a check before looking for a tool.
-  count: 3
   no_matcher: AGENTS.md says to use the tool first.
 - mistake: Relayed a subagent's claim without re-checking it.
-  count: 2
   no_matcher: AGENTS.md requires evidence or "unknown".
 - mistake: Wrote draft skills into the live skills folder before review.
-  count: 1
 - mistake: Unpinned lint tools turned the gate red on main with no repo change.
-  count: 1

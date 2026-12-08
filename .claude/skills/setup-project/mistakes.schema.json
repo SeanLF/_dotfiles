@@ -3,17 +3,13 @@
   "type": "array",
   "items": {
     "type": "object",
-    "required": ["mistake", "count"],
+    "required": ["mistake"],
     "additionalProperties": false,
     "properties": {
       "mistake": {
         "type": "string",
         "minLength": 1,
         "maxLength": 120
-      },
-      "count": {
-        "type": "integer",
-        "minimum": 1
       },
       "check": {
         "type": "string",
@@ -32,22 +28,8 @@
         "maxLength": 120
       }
     },
-    "if": {
-      "properties": {
-        "count": {
-          "minimum": 2
-        }
-      }
-    },
-    "then": {
-      "oneOf": [
-        {
-          "required": ["check"]
-        },
-        {
-          "required": ["no_matcher"]
-        }
-      ]
+    "not": {
+      "required": ["check", "no_matcher"]
     }
   }
 }
