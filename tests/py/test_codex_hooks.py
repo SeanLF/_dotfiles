@@ -249,9 +249,9 @@ def test_a_disabled_guard_in_a_copy_fails_there_not_here(repo, tmp_path):
     copy = tmp_path / "copy"
     for part in (".claude/hooks", ".codex", "bin"):
         shutil.copytree(ROOT / part, copy / part, symlinks=True)
-    guard = copy / ".claude/hooks/search-tool-guard.sh"
+    guard = copy / ".claude/hooks/search-tool-guard.py"
     guard.chmod(0o644)
     payload = tool_call(repo.repo, "Bash", "rg -rn foo")
     assert run_event(repo.repo, "PreToolUse", "Bash", payload, root=copy) == "allow"
-    assert not os.access(expand("~/.claude/hooks/search-tool-guard.sh", copy), os.X_OK)
+    assert not os.access(expand("~/.claude/hooks/search-tool-guard.py", copy), os.X_OK)
     assert run_event(repo.repo, "PreToolUse", "Bash", payload) == "deny"

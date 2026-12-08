@@ -8,10 +8,7 @@ run = "lefthook run fmt --all-files --no-auto-install"
 
 [tasks.test]
 description = "Run the test suites; tests/probe-*.sh cost tokens and stay opt-in"
-run = [
-  "python3 .claude/hooks/test-hooks.py",
-  "uv run --group dev pytest -q -n auto",
-]
+run = ["uv run --group dev pytest -q -n auto"]
 
 [tasks.dry-run]
 description = "Audit the machine for drift without changing it"

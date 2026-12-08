@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/search-tool-guard.sh",
+            "command": "~/.claude/hooks/search-tool-guard.py",
             "timeout": 10
           }
         ]
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/steer.sh working",
+            "command": "~/.claude/hooks/steer.py working",
             "timeout": 5
           }
         ]
@@ -40,7 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/steer.sh approval",
+            "command": "~/.claude/hooks/steer.py approval",
             "timeout": 5
           }
         ]
@@ -51,7 +51,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/steer.sh done",
+            "command": "~/.claude/hooks/steer.py done",
             "timeout": 10
           }
         ]
@@ -62,7 +62,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/steer.sh end",
+            "command": "~/.claude/hooks/steer.py end",
             "timeout": 2
           }
         ]

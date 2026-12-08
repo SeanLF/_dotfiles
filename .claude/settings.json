@@ -16,7 +16,7 @@
           },
           {
             "type": "command",
-            "command": "~/.claude/hooks/steer.sh working"
+            "command": "~/.claude/hooks/steer.py working"
           }
         ]
       }
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/steer.sh approval"
+            "command": "~/.claude/hooks/steer.py approval"
           }
         ]
       },
@@ -36,7 +36,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/steer.sh idle"
+            "command": "~/.claude/hooks/steer.py idle"
           }
         ]
       }
@@ -46,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/steer.sh done"
+            "command": "~/.claude/hooks/steer.py done"
           }
         ]
       }
@@ -56,7 +56,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/steer.sh end"
+            "command": "~/.claude/hooks/steer.py end"
           }
         ]
       }
@@ -87,7 +87,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/search-tool-guard.sh"
+            "command": "~/.claude/hooks/search-tool-guard.py"
           }
         ]
       },
@@ -96,7 +96,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/email-guard.sh"
+            "command": "~/.claude/hooks/email-guard.py"
           }
         ]
       }
@@ -106,7 +106,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/rex-session-start.sh",
+            "command": "~/.claude/hooks/rex-session-start.py",
             "timeout": 5
           }
         ]
