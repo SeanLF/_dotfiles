@@ -23,3 +23,7 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests/py"]
+addopts = '-m "not probe"'
+markers = [
+  "probe: runs the real claude CLI and spends tokens; opt in with -m probe",
+]
