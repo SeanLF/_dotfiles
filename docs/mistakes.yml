@@ -8,3 +8,4 @@
   no_matcher: AGENTS.md requires evidence or "unknown".
 - mistake: Wrote draft skills into the live skills folder before review.
 - mistake: Unpinned lint tools turned the gate red on main with no repo change.
+- mistake: Committed with the gate red, because the commit ran after the check without depending on its exit code.
