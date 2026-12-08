@@ -2,7 +2,9 @@
 name: real-world-testing
 description: Use when fixing a bug, adding a regression test, or writing or reviewing tests in any repo. Especially before mocking a class, client, database or HTTP call; before a test that only checks wiring or that a value exists; before adding a recorded fixture; or when a test passes and you aren't sure it reproduces the real failure.
 metadata:
-  source: https://github.com/mastra-ai/mastra/blob/main/.agents/skills/real-world-testing/SKILL.md
+  upstream-repo: mastra-ai/mastra
+  upstream-path: .agents/skills/real-world-testing
+  upstream-commit: 888b1ce43b45c116598b6c4beb67e57bf5be1b7a
 ---
 
 # Real-world testing

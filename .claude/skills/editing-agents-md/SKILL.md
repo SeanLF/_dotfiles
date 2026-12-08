@@ -2,7 +2,9 @@
 name: editing-agents-md
 description: Use before adding, editing or trimming a rule in any AGENTS.md, CLAUDE.md, GEMINI.md, nested agent file or user-level instruction file; when a convention keeps getting broken and someone proposes "document it"; or when an instruction file has grown. Carries the enforcement ladder, the six configuration smells, the invariant form, and what the research does and doesn't show.
 metadata:
-  source: https://github.com/PostHog/posthog/blob/master/.agents/skills/editing-agents-md/SKILL.md
+  upstream-repo: PostHog/posthog
+  upstream-path: .agents/skills/editing-agents-md
+  upstream-commit: 47d11378f8d08789903f1c0748e04131ec1ef178
 ---
 
 # Editing agent instruction files

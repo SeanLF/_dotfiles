@@ -18,6 +18,10 @@ run = "./setup.sh --dry-run"
 description = "The pre-push gate: lint, test and dry-run"
 depends = ["lint", "test", "dry-run"]
 
+[tasks.skills-upstream]
+description = "List upstream commits to adapted skills since the commit each was taken from"
+run = "bin/skills-upstream"
+
 [tasks.deps]
 description = "Install dev tools and git hooks after cloning"
 run = ["mise install", "lefthook install"]

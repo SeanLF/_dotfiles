@@ -2,7 +2,9 @@
 name: verifying-changes
 description: Use before reporting a task done, before starting a dev server, simulator, browser or e2e run to check your own work, and when unsure how much verification a diff needs. Picks the cheapest check that can see what the diff changed, names the slower layer that would be wasted, and says how to report what wasn't run.
 metadata:
-  source: https://github.com/PostHog/posthog/blob/master/.agents/skills/verifying-changes/SKILL.md
+  upstream-repo: PostHog/posthog
+  upstream-path: .agents/skills/verifying-changes
+  upstream-commit: 6d0e5929895dbe5a957d81c161e787055581c753
 ---
 
 # Verifying changes

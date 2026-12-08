@@ -1,0 +1,52 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["pyyaml>=6"]
+# ///
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+SKILLS = Path(__file__).resolve().parent.parent / ".claude" / "skills"
+
+
+def commits_since(repo: str, path: str, pinned: str) -> list[dict]:
+    out = subprocess.run(
+        ["gh", "api", f"repos/{repo}/commits?path={path}&per_page=100"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    newer = []
+    for commit in json.loads(out):
+        if commit["sha"] == pinned:
+            return newer
+        newer.append(commit)
+    raise SystemExit(f"{repo}:{path}: pinned commit {pinned[:12]} not in the last 100 commits")
+
+
+def main() -> int:
+    for skill in sorted(SKILLS.glob("*/SKILL.md")):
+        meta = yaml.safe_load(skill.read_text().split("---", 2)[1]).get("metadata") or {}
+        repo, path, pinned = (meta.get(k) for k in ("upstream-repo", "upstream-path", "upstream-commit"))
+        if not repo:
+            continue
+        newer = commits_since(repo, path, pinned)
+        name = skill.parent.name
+        if not newer:
+            print(f"{name}: current at {pinned[:12]}")
+            continue
+        print(f"{name}: {len(newer)} upstream commits since {pinned[:12]}")
+        for c in newer:
+            first = c["commit"]["message"].splitlines()[0]
+            print(f"  {c['commit']['committer']['date'][:10]} {c['sha'][:12]} {first}")
+        print(f"  diff: https://github.com/{repo}/compare/{pinned}...{newer[0]['sha']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
