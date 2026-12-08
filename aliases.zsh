@@ -24,7 +24,6 @@ alias gpf='git push --force-with-lease'
 alias gst='git status'
 alias gsw='git switch'
 
-# Claude Code launchers (ccnim = free NIM cloud via Olla, ccl = local llama.cpp) live as scripts in bin/.
 
 # Johnny Decimal navigation for Documents
 jd() {

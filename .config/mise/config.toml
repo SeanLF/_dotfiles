@@ -48,7 +48,6 @@ go = "latest"
 "npm:@earendil-works/pi-coding-agent" = "1.6.0" # pi
 bun = "latest"
 "aqua:sqlc-dev/sqlc" = "latest"
-"github:thushan/olla" = "latest"
 "github:getsentry/cli" = "latest"
 "cargo:cargo-cyclonedx" = "latest"
 "aqua:anchore/grype" = "latest"
