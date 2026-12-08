@@ -1,80 +1,77 @@
 ---
 name: delegating-runs
-description: Use before handing work to a subagent, writing a task card, splitting work into runs, choosing Haiku, Sonnet or Opus for a run, starting parallel runs, starting or closing a GitHub issue, landing a run's branch with wt, or when asked for a retro on how runs went, in any of Sean's repos. The lead's pre-flight, sizing, models, lanes, run hygiene, landing, issue states, worktrunk, retro. The repo's own skill adds its tracker, commands, layers and conflict zones.
+description: Use before you give work to a subagent, write a task card, split work into runs, choose a model for a run, start parallel runs, open or close a GitHub issue, land a branch with wt, or do a retro, in any of Sean's repos. The repo's how-we-make-work skill adds its own facts.
 ---
 
 # Delegating runs
 
-The lead (main session) decides; a run executes. A run that meets a decision means pre-flight missed it.
+The lead (main session) decides. A run executes. If a run must decide, pre-flight failed.
 
 ## Pre-flight
 
-- **Frame**, for anything bigger than a few lines. Whose pain does it solve; is it a toy; what does doing nothing cost? Name the problem the way the field names it, and what the field knows about it: the standard solutions, their costs, how they fail. Then ask whether it's worth solving at all, and pick the cheapest, most reversible shape that does: delete before add, config before code, an existing tool before a new one. Pre-mortem: six months on we removed it; why?
-- **Facts.** Check each thing the run rests on against code or data; the card carries the command and what it showed. Every importer of a moved name, every reader of a removed thing: all of them, not a sample.
-- **Decisions.** Names, places, mappings, error behaviour and what done means are decided before the card goes out. Sean's calls (cost, reader-facing, replacing a library) wait for his yes.
-- **Prior art.** Reuse this repo's and the sibling repos' code and tools before building. A maintained library is used as its docs say. The lead tries a new tool once on the repo before a card names it.
-- **Guardrails.** A rule the run must keep is a check that fails, not prose on the card. A convention the run would otherwise judge becomes a check, or the card names an exemplar. A run's repeated mistake becomes a check in the same change.
-- **Idiom.** The card names one exemplar file already written the way the new code should be; the lead checks it is current. A run doesn't survey the repo for style.
-- **Oracle.** The card's check exists and fails today. No oracle, no delegation: the lead does that run.
-- **Rewrites** list every behaviour they replace and keep or name each one.
+- **Frame** work larger than a few lines. Whose pain? Is it a toy? What does no change cost? Find the standard solutions and how they fail. Choose the cheapest reversible shape: delete before add, config before code, an existing tool before a new one. Do a pre-mortem.
+- **Facts.** Check each premise against code or data. Put the command and its output on the card. Find all importers and readers, not a sample.
+- **Decisions.** Decide names, paths, mappings, error behaviour and "done" before the card goes out. Cost, reader-facing changes and library replacement need Sean's yes.
+- **Prior art.** Reuse code and tools from this repo and sibling repos. Use a library as its docs say. Try a new tool once before a card names it.
+- **Guardrails.** Make each rule a check that fails, not prose. If a check is not possible, give an exemplar file. Turn a repeated mistake into a check.
+- **Oracle.** The card's check must exist and fail now. No oracle: the lead does the run.
+- **Rewrites.** List each behaviour of the old code. Keep it or name it as dropped.
 
-The card follows `templates/card.md`.
+Use `templates/card.md`.
 
 ## What a run builds
 
-- Only the part no library covers; the card names it.
-- Zero-day design: no compatibility aliases or shims for our own old names.
-- Boy scout rule: every file a run edits is left cleaner than it was found. A bigger cleanup becomes its own tracker item, and the run's report says so.
-- Tests where the behaviour lives, at the lowest layer that sees it; one that fails without the change. A flaky test gets a tracker item, never a rerun or a longer timeout.
-- A UI change is shown, not described: screenshots at 1280 and 390, light and dark, after the lower checks pass.
+- Only what no library covers.
+- No compatibility shims for our own old names.
+- Leave each edited file cleaner. Put a larger cleanup in a new tracker item.
+- Test at the lowest layer that sees the behaviour. The test fails without the change.
+- A flaky test gets a tracker item. Do not rerun it or raise its timeout.
+- Show UI changes: screenshots at 1280 and 390 px, light and dark.
 
 ## Sizing
 
-- One run = one tracker item, one branch, one worktree, one agent, one landing.
-- One layer per run (the repo's skill lists its layers). A run that needs more than one kind of test is two runs.
-- Refactor and behaviour change are never in one run.
-- A few lines are done by the lead inline, not briefed out.
-- What it blocks and what blocks it; the order of landing follows.
+- One run: one tracker item, one branch, one worktree, one agent, one landing.
+- One layer per run. Two kinds of test means two runs.
+- Do not mix a refactor and a behaviour change in one run.
+- The lead does fixes of a few lines.
 
 ## Models
 
-- Haiku: mechanical runs whose check is a grep or a passing suite: deletions, generated code, renames, moving a function whose callers the card lists.
-- Sonnet: porting, wiring and restructuring against a card.
-- Opus (the lead): pre-flight, cards, new components and seams, review, landing, and any run without an oracle.
+- Haiku: mechanical work with a grep or test-suite oracle.
+- Sonnet: port, wire or restructure against a card.
+- Opus (lead): pre-flight, cards, new seams, review, landing, runs without an oracle.
 
-## Lanes and hygiene
+## Lanes
 
-- At most three runs that edit, at once, on disjoint files; one at a time in each conflict zone. Lead-only files are edited by the lead.
-- Each run works in a worktree the lead made and named on the card; not the Agent tool's own worktree isolation, which is removed when a run stops with no change and leaves a resumed run nowhere to work.
-- A run stops and waits only on what it started, by PID or its worktree path; never by process name.
-- A run removes what it leaves behind, and nothing it didn't make: containers, compose projects, simulators, build output outside its worktree.
-- No `git stash`; the stash is shared by every worktree. Commit before a rebase; resolve conflicts in the builder's worktree, never by reverting landed work.
+- Three editing runs maximum, on disjoint files. One run per conflict zone.
+- The lead makes each worktree. Do not use the Agent tool's worktree isolation: it deletes the worktree when a run stops with no change.
+- Stop only processes you started, by PID or worktree path. Never by name.
+- Remove only what you made.
+- Never `git stash`: all worktrees share it. Commit before a rebase.
 
 ## Landing
 
-- The lead lands through the repo's gate, one run at a time; a layer lands as soon as it's green.
-- A branch that changes rule files (hooks, lint and test config, task runners, `.claude/`, AGENTS.md) is read by the lead before it lands.
-- What a run reports is a claim until the lead re-checks it.
-- The closed item says what changed and what stops working.
+- Land one run at a time through the repo's gate. Land each layer when it is green.
+- Read every rule-file diff before landing: hooks, lint and test config, task runners, `.claude/`, AGENTS.md.
+- A run's report is a claim until the lead checks it.
 - A finding becomes a tracker item, not a new agent.
 
-## GitHub Issues, where the repo uses them
+## GitHub Issues
 
-- One issue per run. Labels only for `decision` (waits for Sean's yes) and `area:*`. Set "blocked by" relations.
-- With a GitHub Project: Status (Todo, In Progress, In Review, Done), Size (runs), Lane (A, B, C). The lead moves Status: In Progress when a run starts, In Review when its branch is ready, Done when it lands. `gh project item-edit <n> --owner SeanLF --url <issue url> --field Status --value "In Progress"`.
-- Close from the run's own commit (`Closes #N`), and with `gh issue close N` at the landing: `Closes #N` fires only when it reaches main on GitHub, and wt's merge commit has no body.
+- One issue per run. Labels: `decision` (needs Sean's yes) and `area:*` only. Set "blocked by" relations.
+- Project fields: Status (Todo, In Progress, In Review, Done), Size, Lane. Set Status at start, at review and at landing.
+- Write `Closes #N` in the run's commit. Also run `gh issue close N` at landing: the wt merge commit has no body.
 
-## Worktrunk, where the repo lands with `wt`
+## Worktrunk
 
-The user hooks live in `~/.config/worktrunk/config.toml` (local, untracked), one `[projects."github.com/SeanLF/<repo>"]` block per repo.
+User hooks are in `~/.config/worktrunk/config.toml` (local, not in git).
 
-- Start: `wt switch --create issue-N`; the worktree is `.claude/worktrees/issue-N`.
-- Land: `wt merge -b issue-N`. It rebases onto main, runs the pre-merge hooks, merges `--no-squash --no-ff`, runs pre-remove (kills what the worktree left running) and post-merge (installs in the main checkout), then removes the worktree and branch.
-- Land a layer early with `--no-remove` and carry on in the same worktree on the new main; the last chunk merges without it.
-- Merge checks are user hooks, never project hooks: an unapproved project hook is skipped silently where wt can't prompt, and a branch can edit its own project hooks. Gate tasks pin `MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml`, so a branch's `mise.local.toml` can't replace a task.
-- If wt asks to approve a changed project hook, accept only main's own. Never `-y` on a branch that changed `.config/wt.toml`.
-- A rebase conflict stops in the builder's worktree: resolve it there, rerun.
+- Start: `wt switch --create issue-N`. Land: `wt merge -b issue-N`.
+- Land a layer early with `--no-remove`.
+- Merge checks are user hooks. A branch can edit project hooks, and wt skips unapproved ones without a prompt.
+- Approve a changed project hook only on main. Never use `-y` if a branch changed `.config/wt.toml`.
+- Resolve rebase conflicts in the builder's worktree.
 
-## Retro, when asked
+## Retro
 
-From git history, the ledgers and ccusage only: runs per item, re-briefs, gate failures, overrides used, cost per landed run, ledger rows at count 2 or more. A number with no source is reported as missing, not estimated.
+Use only git history, the ledgers and ccusage. Report runs per item, re-briefs, gate failures, overrides, cost per landed run. Report a number with no source as missing.
