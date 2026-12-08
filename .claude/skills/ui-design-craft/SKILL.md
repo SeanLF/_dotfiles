@@ -1,6 +1,7 @@
 ---
 name: ui-design-craft
-description: Use when building or refining web UI chrome and components: tables, badges, status, focus, colour tokens, dark mode, theme toggle, CSS and font delivery. Gives the author's choices where they differ from framework defaults and AI-default "warm editorial" looks.
+description: >-
+  Use when building or refining web UI chrome and components: tables, badges, status, focus, colour tokens, dark mode, theme toggle, CSS and font delivery. Gives the author's choices where they differ from framework defaults and AI-default "warm editorial" looks.
 ---
 
 # UI design craft

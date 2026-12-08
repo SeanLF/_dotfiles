@@ -3,15 +3,17 @@
 # requires-python = ">=3.12"
 # dependencies = ["pyyaml>=6"]
 # ///
+#MISE description="List upstream commits to adapted skills since the commit each was taken from"
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 import yaml
 
-SKILLS = Path(__file__).resolve().parent.parent / ".claude" / "skills"
+SKILLS = Path(os.environ["MISE_PROJECT_ROOT"]) / ".claude" / "skills"
 
 
 def commits_since(repo: str, path: str, pinned: str) -> list[dict]:
