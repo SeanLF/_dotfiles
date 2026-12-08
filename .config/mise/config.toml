@@ -46,11 +46,15 @@ experimental = true
 minimum_release_age = "3d"
 
 [tasks.transcribe]
-description = "Transcribe a local audio file offline with Whisper on MLX"
+description = "Transcribe a local audio file offline with Cohere Transcribe 2 on MLX"
 dir = "{{cwd}}"
-file = ".claude/skills/audio-transcription/transcribe"
+file = "{{env.HOME}}/.claude/skills/audio-transcription/transcribe"
+quiet = true
+tools = { "pipx:mlx-audio" = "0.6.10" }
+env = { HF_HUB_DISABLE_XET = "1" }
 
 [tasks.imessage]
 description = "Export one iMessage thread and trim it for LLM reading"
 dir = "{{cwd}}"
-file = ".claude/skills/imessage-reading/imessage"
+file = "{{env.HOME}}/.claude/skills/imessage-reading/imessage"
+quiet = true

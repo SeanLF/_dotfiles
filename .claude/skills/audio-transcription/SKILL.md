@@ -1,6 +1,6 @@
 ---
 name: audio-transcription
-description: Use when transcribing a local audio file on Sean's Mac (voice messages, .caf/.m4a/.mp3/.wav; English or French). Runs Whisper locally via MLX.
+description: Use when transcribing a local audio file on Sean's Mac (voice messages, .caf/.m4a/.mp3/.wav; English or French). Runs Cohere Transcribe 2 locally via MLX.
 ---
 
 Transcribe a local audio file, offline.
@@ -9,13 +9,11 @@ Transcribe a local audio file, offline.
 mise run transcribe FILE en|fr
 ```
 
-- Pass the ISO code (`fr`, `es`) for non-English. Omit only for English.
+- The language is required: auto-detect is weak on clips under 3 s.
 - Never use Parakeet for non-English. No language flag. It drifts into English.
-- No system ffmpeg. Do not brew it.
-- Early stop: a short greeting can end the output. Compare the text with the duration the script prints. If short, cut the first 2s and rerun. Prepend the greeting by hand.
-- Whisper invents a repeated phrase after the real end. Drop it.
+- Compare the text with the duration the script prints. A short transcript on long audio is a failure, not a quiet speaker.
 - Flag names and companies as uncertain.
 - Translation: transcript first. Show both, keep the flags.
-- First run downloads ~1.5GB of weights.
+- First run downloads ~2.6 GB of weights.
 
 Done when the transcript spans the full duration and uncertain names are flagged.

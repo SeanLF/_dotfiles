@@ -18,12 +18,8 @@ trap 'case $work in "${TMPDIR:-/tmp}"*) rm -r "$work" ;; esac' EXIT
 afconvert -d LEI16@16000 -c 1 -f WAVE "$input" "$work/audio.wav"
 afinfo "$work/audio.wav" | grep 'estimated duration' >&2
 
-mkdir "$work/bin"
-ffmpeg_exe=$(cd "$work" && uv run --no-project --isolated --with imageio-ffmpeg python -I -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())")
-ln -s "$ffmpeg_exe" "$work/bin/ffmpeg"
-export PATH="$work/bin:$PATH"
-
-args=(--model mlx-community/whisper-large-v3-turbo --output-format txt --output-dir "$work" --language "$lang")
-(cd "$work" && uvx --isolated --from mlx-whisper mlx_whisper "${args[@]}" "$work/audio.wav" >&2)
+mlx_audio.stt.generate --model mlx-community/cohere-transcribe-2.0-8bit --audio "$work/audio.wav" \
+  --output-path "$work/audio" --format txt --language "$lang" >&2
 
 cat "$work/audio.txt"
+echo
