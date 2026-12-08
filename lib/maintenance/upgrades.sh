@@ -89,8 +89,17 @@ step_brew_casks() {
     if ((${#running[@]})); then info "open, would skip: ${running[*]}"; fi
     return 0
   fi
-  if ((${#plain[@]})); then try brew upgrade --cask --greedy --no-ask "${plain[@]}"; fi
-  if ((${#pkgs[@]})); then try brew upgrade --cask --greedy --no-ask "${pkgs[@]}"; fi
+  # A cask can ask for sudo even without a .pkg (Discord's launchctl service). Nobody
+  # is there to touch the sensor overnight, so an askpass that fails turns the
+  # prompt into a failed cask, retried by the next run someone is present for.
+  # The 30 minute cap is for any other stall, such as a download that never ends.
+  local cap=()
+  if [[ -n "${MAINT_UNATTENDED:-}" ]]; then
+    export SUDO_ASKPASS=/usr/bin/false
+    cap=(timeout 30m)
+  fi
+  if ((${#plain[@]})); then try "${cap[@]}" brew upgrade --cask --greedy --no-ask "${plain[@]}"; fi
+  if ((${#pkgs[@]})); then try "${cap[@]}" brew upgrade --cask --greedy --no-ask "${pkgs[@]}"; fi
   if ((${#running[@]})); then info "skipped while open: ${running[*]}"; fi
 }
 
@@ -200,7 +209,8 @@ step_claude_plugins() {
   fi
   # Full "name@marketplace" id, not the bare name; `claude plugin update` needs it.
   # A plugin enabled at both user and project scope is listed twice, so dedupe.
-  ids=$(jq -r '[.[] | select(.enabled) | .id] | unique[]' <<<"$raw" 2>/dev/null) || {
+  # @builtin plugins ship inside Claude Code; `plugin update` can't find them.
+  ids=$(jq -r '[.[] | select(.enabled and (.id | endswith("@builtin") | not)) | .id] | unique[]' <<<"$raw" 2>/dev/null) || {
     warn "could not parse plugin list (format change?)"
     return
   }
@@ -229,11 +239,12 @@ step_mise() {
     return
   fi
   # mise exits 0 and reports "all up to date" even when a tool's latest version
-  # couldn't be resolved; capture stderr to surface that silent skip.
-  local log
+  # couldn't be resolved; keep a copy of the output to find that skip.
+  local log rc
   log=$(mktemp)
-  GITHUB_TOKEN="$gh_token" mise upgrade 2>"$log" || warn "mise upgrade failed"
-  cat "$log" >&2
+  GITHUB_TOKEN="$gh_token" mise upgrade 2>&1 | tee "$log" >&2
+  rc=${PIPESTATUS[0]}
+  [[ $rc -eq 0 ]] || warn "mise upgrade failed"
   if grep -qE "Error getting latest version|Remote versions cannot be fetched" "$log"; then
     warn "mise: could not resolve the latest version of some tools; they were not upgraded"
   fi
