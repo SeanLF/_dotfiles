@@ -36,8 +36,6 @@ brew "findutils"
 brew "fzf"
 # GNU awk utility
 brew "gawk"
-# Multi-platform software reverse engineering framework
-brew "ghidra"
 # Distributed revision control system
 brew "git"
 # Quickly rewrite git repository history
@@ -108,8 +106,6 @@ brew "perl"
 brew "poppler"
 # Convert bitmaps to vector graphics
 brew "potrace"
-# Reverse engineering framework
-brew "radare2"
 # Fast command-line bittorrent client and server
 brew "rqbit"
 # Utility that provides fast incremental file transfer
@@ -128,14 +124,10 @@ brew "tesseract"
 brew "tmux"
 # Vulnerability scanner for container images, file systems, and Git repos
 brew "trivy"
-# Extract files from InstallShield cabinet files
-brew "unshield"
 # Your CLI home video recorder
 brew "vhs"
 # Vi 'workalike' with many additional features
 brew "vim"
-# Network analyzer and capture tool - without graphical user interface
-brew "wireshark"
 # CLI for Git worktree management, designed for parallel AI agent workflows
 brew "worktrunk"
 # Generate your Xcode project from a spec file and your folder structure
