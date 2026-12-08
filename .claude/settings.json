@@ -206,7 +206,6 @@
   "skipDangerousModePermissionPrompt": true,
   "theme": "auto",
   "verbose": false,
-  "preferredNotifChannel": "ghostty",
   "switchModelsOnFlag": false,
   "remoteControlAtStartup": true,
   "inputNeededNotifEnabled": false,

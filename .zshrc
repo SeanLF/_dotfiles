@@ -16,8 +16,6 @@ _hp="${HOMEBREW_PREFIX:-/opt/homebrew}"
 [[ -f "$_hp/opt/fzf/shell/key-bindings.zsh" ]] && source "$_hp/opt/fzf/shell/key-bindings.zsh"
 
 export LANG=en_CA.UTF-8
-export BAT_THEME_DARK="Monokai Extended"
-export BAT_THEME_LIGHT="Monokai Extended Light"
 export EDITOR='nano'
 export PLAYWRIGHT_MCP_CONFIG="$HOME/.playwright/cli.config.json"
 export DEV_DIR="$HOME/Developer"
