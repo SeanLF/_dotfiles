@@ -24,6 +24,7 @@ lint:
     git ls-files -z -- '*.md' '*.json' '*.yml' '*.yaml' \
       | while IFS= read -r -d '' f; do [ -L "$f" ] || printf '%s\0' "$f"; done \
       | xargs -0 mise x -- prettier --check
+    uvx check-jsonschema@0.40.0 --schemafile .claude/skills/setup-project/mistakes.schema.json docs/mistakes.yml
 
 # Run the test suites; tests/probe-*.sh are opt-in (cost tokens) and excluded.
 test:

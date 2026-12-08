@@ -1,0 +1,19 @@
+- date: 2026-11-22
+  mistake: A global git hook skipped a trusted repo's lefthook checks in silence when lefthook was off PATH; fixed in pre-commit only (1d7142b), then found again in pre-push and pre-merge-commit (a3f4290).
+  count: 2
+  check: The review-gate test suite strips lefthook from PATH and expects commit, push and merge to be refused.
+- date: 2026-12-07
+  mistake: Asked Sean whether to commit finished local work, three times in one session.
+  count: 3
+  no_matcher: A needless question has no signature; AGENTS.md now grants commits, so the harness default that caused it no longer applies.
+- date: 2026-12-07
+  mistake: Hand-rolled a ledger check three times (awk over a markdown table, a subprocess per regex match) before adopting check-jsonschema.
+  count: 3
+  no_matcher: Choosing to hand-roll has no signature; AGENTS.md says to use the tool first.
+- date: 2026-12-07
+  mistake: Relayed subagents' claims without re-checking (a deleted comment lint named as live, a reviewer's "not found" on two real incidents).
+  count: 2
+  no_matcher: Whether a claim was re-checked has no signature; AGENTS.md requires evidence or "unknown".
+- date: 2026-12-07
+  mistake: Wrote draft skills straight into the live skills folder, loaded by every session, before review.
+  count: 1
