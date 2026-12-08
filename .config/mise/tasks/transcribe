@@ -1,28 +1,21 @@
 #!/usr/bin/env bash
+#MISE description="Transcribe a local audio file offline with Whisper on MLX"
+#MISE dir="{{cwd}}"
+#USAGE arg "<file>" help="Audio file: .caf .m4a .mp3 .wav .opus"
+#USAGE arg "<lang>" help="Language spoken" {
+#USAGE   choices "en" "fr"
+#USAGE }
 set -euo pipefail
 
-usage() {
-  echo "usage: transcribe AUDIO_FILE [LANGUAGE_CODE]"
-  echo "Prints the transcript. Omit the language only for English."
-}
-
-case "${1:-}" in
-  -h | --help)
-    usage; exit 0
-    ;;
-  "")
-    usage >&2; exit 2
-    ;;
-esac
-
-input=$1
-lang=${2:-}
+input=${usage_file:?}
+lang=${usage_lang:?}
 [ -f "$input" ] || {
-  echo "no such file: $input" >&2; exit 1
+  echo "no such file: $input" >&2
+  exit 1
 }
 
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+trap 'case $work in "${TMPDIR:-/tmp}"*) rm -r "$work" ;; esac' EXIT
 
 afconvert -d LEI16@16000 -c 1 -f WAVE "$input" "$work/audio.wav"
 afinfo "$work/audio.wav" | grep 'estimated duration' >&2
@@ -32,8 +25,7 @@ ffmpeg_exe=$(cd "$work" && uv run --no-project --isolated --with imageio-ffmpeg 
 ln -s "$ffmpeg_exe" "$work/bin/ffmpeg"
 export PATH="$work/bin:$PATH"
 
-args=(--model mlx-community/whisper-large-v3-turbo --output-format txt --output-dir "$work")
-[ -n "$lang" ] && args+=(--language "$lang")
+args=(--model mlx-community/whisper-large-v3-turbo --output-format txt --output-dir "$work" --language "$lang")
 (cd "$work" && uvx --isolated --from mlx-whisper mlx_whisper "${args[@]}" "$work/audio.wav" >&2)
 
 cat "$work/audio.txt"

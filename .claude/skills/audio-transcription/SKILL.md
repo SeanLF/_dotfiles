@@ -1,12 +1,12 @@
 ---
 name: audio-transcription
-description: Use when transcribing a local audio file on Sean's Mac (voice messages, .caf/.m4a/.mp3/.wav, any language). Runs Whisper locally via MLX.
+description: Use when transcribing a local audio file on Sean's Mac (voice messages, .caf/.m4a/.mp3/.wav; English or French). Runs Whisper locally via MLX.
 ---
 
 Transcribe a local audio file, offline.
 
 ```sh
-~/.claude/skills/audio-transcription/transcribe FILE [LANG]
+mise run transcribe FILE en|fr
 ```
 
 - Pass the ISO code (`fr`, `es`) for non-English. Omit only for English.

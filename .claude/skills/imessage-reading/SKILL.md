@@ -6,7 +6,7 @@ description: Use when reading or analysing an iMessage conversation from Sean's 
 Read one contact's thread as a trimmed transcript.
 
 ```sh
-~/.claude/skills/imessage-reading/trim_imsg.py "Full Name" --since 2026-01-01 --until 2026-06-01
+mise run imessage "Full Name" --since 2026-01-01 --until 2026-06-01
 ```
 
 Read the printed `trimmed.md` path. Never read the raw export.

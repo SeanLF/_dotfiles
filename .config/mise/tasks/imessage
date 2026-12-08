@@ -1,4 +1,10 @@
 #!/usr/bin/env -S uv run --script
+#MISE description="Export one iMessage thread and trim it for LLM reading"
+#MISE dir="{{cwd}}"
+#USAGE arg "<contact>" help="Contact name, number or email; a full name avoids matching other contacts"
+#USAGE flag "--since <date>" help="First day included, YYYY-MM-DD"
+#USAGE flag "--until <date>" help="First day excluded, YYYY-MM-DD"
+#USAGE flag "--out-dir <dir>" help="Default: a new temp dir"
 # /// script
 # requires-python = ">=3.12"
 # dependencies = []
@@ -11,7 +17,7 @@ and prints where the output went.
 Trimming drops: duplicated reply blocks, read receipts, attachment paths, link-preview
 blurbs. It compresses: timestamps, sender names, tapbacks.
 """
-import argparse
+import os
 import re
 import subprocess
 import sys
@@ -223,15 +229,10 @@ def check(src, out, stats):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("contact", help="contact name, number or email (full name avoids matching other contacts)")
-    ap.add_argument("--since", metavar="YYYY-MM-DD", help="first day included")
-    ap.add_argument("--until", metavar="YYYY-MM-DD", help="first day excluded")
-    ap.add_argument("--out-dir", type=Path, help="default: a new temp dir")
-    args = ap.parse_args()
-    dest = args.out_dir or Path(tempfile.mkdtemp(prefix="imsg-"))
+    env = os.environ.get
+    dest = Path(env("usage_out_dir")) if env("usage_out_dir") else Path(tempfile.mkdtemp(prefix="imsg-"))
     dest.mkdir(parents=True, exist_ok=True)
-    src = export(args.contact, args.since, args.until, dest / "export")
+    src = export(env("usage_contact"), env("usage_since"), env("usage_until"), dest / "export")
     out = dest / "trimmed.md"
     stats = trim(src, out)
     print(f"{stats[0]} parsed, {stats[1]} duplicate-reply blocks, {stats[2]} empty, {stats[3]} kept")
