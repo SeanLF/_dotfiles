@@ -5,29 +5,28 @@ description: Use when starting a repo, or when asked whether a repo's guardrails
 
 # Setting up a project
 
-The properties are fixed; how a repo meets them follows its stack. Every check is a mise task calling a maintained tool at a pinned version; a new shell script or text-parsing regex needs a reason no tool covers it.
+The properties are fixed; the stack decides how. Each check is a mise task over a maintained, pinned tool. A new script or regex parser needs a reason.
 
-Guardrails are solid but flexible: each check fails closed, and each has one named override that leaves a trace (an env var plus a reason in the commit). A retro counts overrides; one used often means the rule is wrong.
-
-A new repo and an old one get the same audit; in a new repo every row is a gap.
+Checks fail closed. Each has one named override that leaves a trace: an env var plus a reason in the commit. A frequent override means a wrong rule.
 
 ## Audit
 
-Read-only. For each property, name the check that holds it or the gap. Report one row per property: check, gap, and for each check the repo wrote, "seen red" or "unproven". Proving one is a separate run, on Sean's go, in a throwaway worktree; never for property 5. A third-party tool needs no planted failure, only proof that it runs and that its failure stops the tier.
-
-Each gap is its own run, in property order; 2 goes first because the rest hang off it.
+- Read-only. A new repo gets the same audit; every row is a gap.
+- One row per property: its check, or the gap. Mark each repo-written check "seen red" or "unproven".
+- Proving a check is a separate run, on Sean's go, in a throwaway worktree. Never for property 5. A third-party tool needs only proof that it runs and blocks.
+- Each gap is one run, in property order. Property 2 first.
 
 ## Properties
 
-1. **Every check can fail.** A new test fails on main before it merges. Pipes keep the first failure. A retry that passes fails the run; a skip that exits 0 is a failure; a missing tool fails closed.
-2. **One blocking point per tree, out of the branch's reach.** The commit hook is a filter. The push or merge gate runs everything once per tree, after the rebase, from user-level config, and refuses a branch that edits the gate's own files unless the override names it. CI repeats it, blocks nobody, and counts skipped as failed. Agents don't wait on CI.
-3. **Feedback stays small.** The commit hook runs only what the staged files reach by import, from the import graph: coverage caches start cold in every fresh worktree. A test that reads a file by path imports it. Time is injected; nothing waits on the wall clock. Parallel runs are capped machine-wide.
-4. **Dependencies point inward.** The domain imports no I/O; wiring picks one implementation per port. The stack's import checker gates the seams; its known violations only shrink. Layer names follow the repo.
-5. **Nothing touches live state without Sean.** The dry run exists before the first write path, in every place a write can start. Tests can't reach live config, accounts or devices. A deploy needs Sean's go and a committed tree that passed the gate.
-6. **A repeated mistake has a check.** The mistakes ledger is YAML holding only what git can't: the mistake in a line and, once it recurs, its `check` or a `no_matcher` reason. A row with neither has been seen once; seeing it again ships the check in the same change. Dates, counts and history are git's. A placeholder doesn't count as a check. A mise task runs `check-jsonschema` against this skill's schema. Decisions are append-only records; a change is a new entry that supersedes.
-7. **Prose is one of three kinds.** Instructions, decision records, postmortems. Instructions stay high level: they name the concept (the gate, the ledger, the import checker), not a path. Code, templates and config live in files. Code carries only comments a tool reads (lint overrides, shebangs, directives), held by a lint. Those expire: pick the form the tool reports once it stops applying (an expected-error directive over an ignore, strict expected-failure markers), and an unused suppression fails the lint.
-8. **Behaviour is observable.** A service starts with the stack's OpenTelemetry auto-instrumentation, structured logs and error reporting, so a cause is read, not guessed. Toys and CLIs are exempt.
+1. **Every check can fail.** A new test fails on main first. Pipes keep the first failure. Pass-on-retry, a skip that exits 0, and a missing tool all fail.
+2. **One blocking point per tree, out of the branch's reach.** The commit hook filters. The push or merge gate runs everything once per tree, after the rebase, from user-level config. It refuses a branch that edits the gate unless the override names it. CI repeats the gate, blocks nobody, and counts skipped as failed. Agents don't wait on CI.
+3. **Feedback stays small.** The commit hook runs only what staged files reach in the import graph; coverage caches are cold in each new worktree. A test that reads a file imports it. Time is injected. Parallel runs are capped machine-wide.
+4. **Dependencies point inward.** The domain does no I/O. Wiring picks one implementation per port. The import checker gates the seams; known violations only shrink.
+5. **Nothing touches live state without Sean.** A dry run exists before the first write path, wherever a write can start. Tests can't reach live config, accounts or devices. A deploy needs Sean's go and a committed tree that passed the gate.
+6. **A repeated mistake has a check.** The mistakes ledger is YAML with only what git can't hold: the mistake in a line, then on recurrence its `check` or a `no_matcher` reason. The second sighting ships the check in the same change. A placeholder is not a check. Validate with `check-jsonschema` against `mistakes.schema.json`. Decisions are append-only; a change supersedes.
+7. **Three kinds of prose:** instructions, decision records, postmortems. Instructions name concepts, not paths. Code, templates and config live in files. Code comments only for tools (lint overrides, shebangs, directives), held by a lint. Prefer forms that report when stale (expected-error over ignore, strict xfail); an unused suppression fails.
+8. **Behaviour is observable.** A service starts with OpenTelemetry auto-instrumentation, structured logs and error reporting. Toys and CLIs are exempt.
 
 ## Not here
 
-Running work: `delegating-runs`. Verification depth: `verifying-changes`. Test quality: `real-world-testing`. Instruction-file rules: `editing-agents-md`.
+`delegating-runs`, `verifying-changes`, `real-world-testing`, `editing-agents-md`.

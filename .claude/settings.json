@@ -189,7 +189,9 @@
     }
   },
   "skillOverrides": {
-    "ui-design-craft": "off"
+    "ui-design-craft": "off",
+    "audio-transcription": "name-only",
+    "imessage-reading": "name-only"
   },
   "feedbackDrafts": "off",
   "subagentPromptCacheTtl": "1h",

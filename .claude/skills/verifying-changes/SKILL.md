@@ -43,7 +43,7 @@ A diff that mixes kinds needs the highest layer among them, and only for the fil
 - Reading the code doesn't verify visual or UX work. Render it.
 - A test added in this diff must have failed once. See real-world-testing.
 - Behaviour that spans two processes with no test running both sides needs layer 5.
-- A change a reader sees is shown at layer 5 on real data, in context, and compared element by element against the approved reference; the reference wins over the code.
+- A change a reader sees is shown at layer 5 on real data, in context, at 1280 and 390 px, light and dark, and compared element by element against the approved reference; the reference wins over the code.
 - The full suite is the pre-push or CI job, not the inner loop. Run the nearest test while iterating.
 
 ## Report what you ran
