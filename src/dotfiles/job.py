@@ -100,7 +100,7 @@ def watch(proc, session, ignore=frozenset()):
 
 
 def inside(name, command, daily, inline=False):
-    session = os.environ["REX_SESSION"]
+    session = rex.current_session()
     others = set(rex.blocks(session)) - {os.environ["REX_BLOCK"]} if inline else set()
     out_file = Path(tempfile.mkstemp(prefix=f"{name}.", suffix=".json")[1])
     rex.status("working")

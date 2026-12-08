@@ -157,7 +157,7 @@ def run(check, run_dir):
     board = Board(NODES, GRAPH, "Maintenance" + (" (check)" if check else ""))
     if rex.available():
         workers = Lanes(
-            LANES, run_dir, os.environ["REX_SESSION"], os.environ["REX_BLOCK"], REPO
+            LANES, run_dir, rex.current_session(), os.environ["REX_BLOCK"], REPO
         )
     else:
         workers = Background(LANES)

@@ -34,6 +34,11 @@ def call(*args):
     return json.loads(run("rex", *args))
 
 
+def current_session():
+    """This pane's session. Rex exports only REX_BLOCK into its panes now."""
+    return os.environ.get("REX_SESSION") or call("whoami", "--json")["session_id"]
+
+
 def sessions(prefix):
     return [
         s for s in call("ls", "--json")["sessions"] if s["label"].startswith(prefix)
