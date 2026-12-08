@@ -1,6 +1,6 @@
 ---
 name: verifying-changes
-description: Use before reporting a task done, before starting a dev server, simulator, browser or e2e run to check your own work, and when unsure how much verification a diff needs. Picks the cheapest check that can see what the diff changed, names the slower layer that would be wasted, and says how to report what wasn't run.
+description: Use before reporting a task done, before starting a dev server, simulator, browser or e2e run to check your own work, and when unsure how much verification a diff needs. Picks the cheapest check that can see the change and says how to report what did not run.
 metadata:
   upstream-repo: PostHog/posthog
   upstream-path: .agents/skills/verifying-changes
@@ -9,47 +9,37 @@ metadata:
 
 # Verifying changes
 
-Six layers; each costs roughly ten times the one before.
-Start at the cheapest layer that can see the change. Go up only when it can't.
+Run the cheapest check that can see what the diff changed. Stop there. Each layer costs about ten times the one before.
 
-| Layer | Check                           | Examples                                                                                 |
-| ----- | ------------------------------- | ---------------------------------------------------------------------------------------- |
-| 1     | Lint, format, type check, build | `go vet`, `shellcheck`, `zsh -n`, `rubocop`, `tsc --noEmit`, `swift build`, `actionlint` |
-| 2     | The nearest test                | `go test ./pkg/x/...`, `bundle exec rspec spec/x_spec.rb`, `vitest run x.test.ts`        |
-| 3     | Generated artifacts             | Regenerate (sqlc, OpenAPI, lockfiles, schema dumps) and commit the diff                  |
-| 4     | Isolated render or run          | A Storybook story, a SwiftUI preview, one CLI invocation on a fixture                    |
-| 5     | The running thing               | Dev server, the app, the real command on the real machine                                |
-| 6     | End to end                      | Playwright, a simulator UI flow, a staging deploy                                        |
+- Repo commands first: Makefile, `package.json`, justfile, mise tasks, AGENTS.md.
+- Reading code does not verify visual or UX work. Render it.
+- Tests: `real-world-testing`.
+- While iterating, run the nearest test. The full suite is the pre-push or CI job.
 
-Use the repo's own commands over these: Makefile, `package.json` scripts, justfile, mise tasks, the repo's AGENTS.md.
+| Layer | Check                | Examples                        |
+| ----- | -------------------- | ------------------------------- |
+| 1     | Lint, type, build    | `shellcheck`, `tsc --noEmit`    |
+| 2     | Nearest test         | `go test ./pkg/x/...`           |
+| 3     | Generated artifacts  | Regenerate, commit the diff     |
+| 4     | Isolated render, run | Storybook story, CLI on fixture |
+| 5     | The running thing    | Dev server, the real command    |
+| 6     | End to end           | Playwright, staging deploy      |
 
-## Decision table
+| Change                   | Enough                                                | Wasted |
+| ------------------------ | ----------------------------------------------------- | ------ |
+| Pure logic               | 2                                                     | 5      |
+| Source of generated code | 3, plus 2                                             | 6      |
+| Migration                | 2, plus run it up and down                            | 4      |
+| UI component             | 4: compare before and after; 5 if data wiring changed | 5      |
+| CSS only                 | 4                                                     | 2      |
+| CLI flag or output       | 4                                                     | 6      |
+| Shell script, dotfile    | 1, run once. Launchd, brew, mise: layer 5             | 6      |
+| CI workflow              | 1. Push only if triggers or permissions changed       | 2      |
+| Config, routing, env     | 5                                                     | 6      |
+| Docs, skills             | 1: links resolve, it renders                          | 2 up   |
 
-| Change                                                    | Enough                                                                            | Wasted                                                |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Pure logic                                                | 2                                                                                 | 5                                                     |
-| Source of generated code (sqlc query, schema, serializer) | 3, plus the test at 2                                                             | 6                                                     |
-| Migration                                                 | 2, plus running it up and down locally                                            | 4                                                     |
-| UI component                                              | 4: render it, compare before and after                                            | 5, unless the data wiring changed or a reader sees it |
-| CSS only                                                  | 4                                                                                 | 2                                                     |
-| CLI flag or output                                        | 4: run the binary on a fixture                                                    | 6                                                     |
-| Shell script or dotfile                                   | 1, then run it once; the real command for anything touching launchd, brew or mise | 6                                                     |
-| CI workflow                                               | 1; push a branch only if triggers or permissions changed                          | 2                                                     |
-| Config, routing, middleware, env                          | 5                                                                                 | 6                                                     |
-| Docs, skills                                              | 1: links resolve, it renders                                                      | 2 and up                                              |
+- A mixed diff needs the highest layer among its kinds, only for the files of that kind.
+- Behaviour across two processes with no test running both: layer 5.
+- A change a reader sees: layer 5, real data, 1280 and 390 px, light and dark. Compare element by element with the approved reference. The reference wins over the code.
 
-A diff that mixes kinds needs the highest layer among them, and only for the files of that kind.
-
-## Rules that hold anyway
-
-- Reading the code doesn't verify visual or UX work. Render it.
-- A test added in this diff must have failed once. See real-world-testing.
-- Behaviour that spans two processes with no test running both sides needs layer 5.
-- A change a reader sees is shown at layer 5 on real data, in context, at 1280 and 390 px, light and dark, and compared element by element against the approved reference; the reference wins over the code.
-- The full suite is the pre-push or CI job, not the inner loop. Run the nearest test while iterating.
-
-## Report what you ran
-
-Name the layer you stopped at and why the next one wasn't needed.
-If a required layer didn't run, say so and give the exact command.
-Skipped ≠ passed. A check that printed advice ≠ a check that ran.
+Done when the report names the layer you stopped at and why the next was not needed. Name each required layer that did not run, with its exact command. Skipped is not passed. A check that printed advice did not run.
