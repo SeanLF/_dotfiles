@@ -29,6 +29,7 @@ if [ "$(git config --local --bool gate.required 2>/dev/null || echo false)" = "t
   while read -r _local_ref local_sha remote_ref _remote_sha; do
     [ "$remote_ref" = "refs/heads/${default#*/}" ] || continue
     case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+    [ -z "${GATE_BIN:-}" ] || echo "pre-push: gate overridden: GATE_BIN=$GATE_BIN" >&2
     "${GATE_BIN:-$HOME/Developer/_dotfiles/bin/gate}" --passed "$local_sha" && continue
     if [ -n "${GATE_UNGATED:-}" ]; then
       echo "pre-push: pushing $(git rev-parse --short "$local_sha") without a gate pass: $GATE_UNGATED" >&2

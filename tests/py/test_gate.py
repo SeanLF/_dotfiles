@@ -112,3 +112,52 @@ def test_push_to_main_needs_a_gate_pass_when_required(gated):
         gated.run("git", "push", "-q", "origin", "HEAD:side", agent=False).returncode
         == 0
     )
+
+
+def test_from_a_subdirectory_it_checks_the_whole_repo(gated):
+    stamped_base(gated)
+    (gated.repo / "sub").mkdir()
+    (gated.repo / "sub" / "x").write_text("x\n")
+    (gated.repo / "lefthook.yml").write_text("pre-commit: {}\n")
+    gated.git("add", "-A")
+    gated.commit(agent=False, message="chore: weaken")
+    result = gated.run(GATE, agent=False, cwd=gated.repo / "sub")
+    assert result.returncode == 1
+    assert "lefthook.yml" in result.stderr
+
+
+def test_merging_a_gated_main_is_not_the_branch_s_edit(gated):
+    stamped_base(gated)
+    main = gated.run("git", "branch", "--show-current", agent=False).stdout.strip()
+    gated.git("switch", "-qc", "feat")
+    gated.change("feat")
+    gated.commit(agent=False)
+    gated.git("switch", "-q", main)
+    (gated.repo / "lefthook.yml").write_text("pre-commit: {}\n")
+    gated.git("add", "-A")
+    gated.commit(agent=False, message="chore: hook\n\nGate-Edit: the hook moved")
+    assert run_gate(gated, GATE_EDIT="lefthook.yml").returncode == 0
+    gated.git("switch", "-q", "feat")
+    assert gated.git("merge", "-q", "--no-edit", main) == 0
+    assert run_gate(gated).returncode == 0
+
+
+def test_a_note_for_another_command_does_not_count(gated):
+    stamped_base(gated)
+    assert passed(gated)
+    gated.git("config", "--local", "gate.command", "test ! -e fail && true")
+    assert not passed(gated)
+
+
+def test_a_hand_written_note_does_not_count(gated):
+    gated.git("notes", "--ref=gate", "add", "-m", "ok", "HEAD")
+    assert not passed(gated)
+
+
+def test_overriding_the_gate_on_push_says_so(gated):
+    gated.git("config", "--local", "gate.required", "true")
+    gated.git("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+    stamped_base(gated)
+    pushed = gated.run("git", "push", "-q", "origin", "HEAD:main", agent=False)
+    assert pushed.returncode == 0
+    assert "gate overridden: GATE_BIN=" in pushed.stderr
