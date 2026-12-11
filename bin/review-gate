@@ -35,8 +35,8 @@ range_base() { # $1 = local commit, $2 = remote sha or empty
 # is the only thing that says it is a review.
 is_reviewer() { # $1 = agent_type, $2 = task description
   case "$1" in
-    feature-dev:code-reviewer | pr-review-toolkit:code-reviewer | pr-review-toolkit:code-simplifier | \
-      pr-review-toolkit:silent-failure-hunter | code-simplifier:code-simplifier | adversarial-reviewer | reviewer)
+    pr-review-toolkit:code-simplifier | pr-review-toolkit:silent-failure-hunter | \
+      code-simplifier:code-simplifier | adversarial-reviewer | reviewer)
       return 0
       ;;
     general-purpose) case "${2:-}" in /code-review*) return 0 ;; esac ;;
@@ -83,8 +83,6 @@ reviewers() {
   cat <<'EOF'
 Running any ONE of these clears the gate (agents by exact subagent_type):
   /code-review medium                       <- the default: Skill tool, skill "code-review"
-  feature-dev:code-reviewer                 <- Sonnet, read-only
-  pr-review-toolkit:code-reviewer
   pr-review-toolkit:code-simplifier
   pr-review-toolkit:silent-failure-hunter   <- if error handling changed
   code-simplifier:code-simplifier

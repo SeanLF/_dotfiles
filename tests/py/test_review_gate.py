@@ -12,7 +12,7 @@ MARKERS = {
     "claude": {"CLAUDECODE": "1"},
     "codex": {"CODEX_THREAD_ID": "01a0-test-thread"},
 }
-REVIEWER = "pr-review-toolkit:code-reviewer"
+REVIEWER = "adversarial-reviewer"
 
 
 @pytest.fixture(params=sorted(MARKERS))
@@ -143,7 +143,7 @@ def test_a_general_purpose_fork_that_is_not_code_review_does_not_clear(gated):
                 "id": "r1",
                 "type": "subagent",
                 "status": "running",
-                "agent_type": "feature-dev:code-reviewer",
+                "agent_type": REVIEWER,
             },
             "allow",
         ),
@@ -187,9 +187,9 @@ def test_a_forked_code_review_clears_pending_and_its_push(gated):
 
 def test_two_commits_each_reviewed_in_turn_push_without_a_range_review(gated):
     committed(gated, "c1")
-    gated.review("feature-dev:code-reviewer")
+    gated.review(REVIEWER)
     committed(gated, "c2")
-    gated.review("feature-dev:code-reviewer")
+    gated.review(REVIEWER)
     assert gated.push() == 0
 
 
@@ -386,7 +386,14 @@ def test_every_reviewer_the_gate_message_names_clears_it(roster_repo, agent):
 
 
 @pytest.mark.parametrize(
-    "agent", ["superpowers:code-reviewer", "general-purpose", "Explore"]
+    "agent",
+    [
+        "superpowers:code-reviewer",
+        "feature-dev:code-reviewer",
+        "pr-review-toolkit:code-reviewer",
+        "general-purpose",
+        "Explore",
+    ],
 )
 def test_an_agent_the_message_does_not_name_does_not_clear(roster_repo, agent):
     assert not clears(roster_repo, agent)

@@ -24,8 +24,8 @@ Default reviewer is `/code-review medium`, Claude Code's own review, which runs 
 a forked `general-purpose` subagent; `record-review` recognises it by the
 `/code-review` task description in `background_tasks`, which Stop and
 SubagentStop receive per the hooks reference.
-`feature-dev:code-reviewer` (Sonnet, read-only) is the cheap alternative;
-`adversarial-reviewer` (Opus) before a push. A Stop while a reviewer is already
+`adversarial-reviewer` (Opus) for risky pushes. `feature-dev:code-reviewer` and
+`pr-review-toolkit:code-reviewer` no longer clear the gate (2026-12-10). A Stop while a reviewer is already
 running in the background is let through.
 
 ## Why this shape
@@ -36,6 +36,13 @@ running in the background is let through.
   against the agent routing around it.
 - Anthropic's Opus 5 guidance: drop mid-task verification scaffolding and let the
   model run to a stated completion. The end of the turn is that point.
+- 2026-12-10 measurement (2026-10-29..2026-12-10, transcripts, all repos):
+  reviewers took 7.4% of pool tokens over 858 runs. Runs that reported findings
+  and were followed by an edit before the push, per tokens spent:
+  `/code-review` 30 of 115 (270k tokens each), `adversarial-reviewer` 18 of 90
+  (568k), `feature-dev:code-reviewer` 19 of 387 (957k),
+  `pr-review-toolkit:code-reviewer` 15 of 252 (1154k). An edit after a review is
+  a proxy for a fix, not proof of one.
 - Stamps, not content hashes: the review always follows the commit, so there is
   nothing to match a pre-commit review against.
 
