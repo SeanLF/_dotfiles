@@ -29,40 +29,42 @@ CLEAN = re.compile(
     re.IGNORECASE,
 )
 CANDIDATES = {
-    "codex": lambda base: [
+    "codex": lambda base, diff: [
         "codex",
         "exec",
         "review",
+        "-c",
+        'sandbox_mode="read-only"',
         "--base",
         base,
         "--ephemeral",
         "-o",
         "{out}",
     ],
-    "pi-deepseek": lambda base: [
+    "pi-deepseek": lambda base, diff: [
         "pi",
         "-p",
         "--no-session",
         "--model",
         "openrouter/deepseek/deepseek-v4.1-flash-1017",
         "--tools",
-        "read,bash,grep,find,ls",
-        REVIEW_PROMPT.format(base=base),
+        "read,grep,find,ls",
+        REVIEW_PROMPT.format(diff=diff),
     ],
-    "claude": lambda base: [
+    "claude": lambda base, diff: [
         "claude",
         "-p",
         "--no-session-persistence",
         "--tools",
-        "Read,Grep,Glob,Bash",
+        "Read,Grep,Glob",
         "--allowedTools",
-        "Read,Grep,Glob,Bash(git:*)",
+        "Read,Grep,Glob",
         "--",
-        REVIEW_PROMPT.format(base=base),
+        REVIEW_PROMPT.format(diff=diff),
     ],
 }
 REVIEW_PROMPT = (
-    "Review the commits in `git log -p {base}..HEAD` in this repository for correctness bugs: "
+    "The file {diff} holds `git log -p` of commits in this repository. Review them for correctness bugs: "
     "wrong behaviour, crashes, regressions, broken edge cases. Read surrounding code as needed. "
     "List each finding with file, line and a one-sentence statement of the defect. If there are none, say so."
 )
@@ -260,9 +262,14 @@ def run(args):
                 ],
                 check=True,
             )
+        diff = STATE / "diffs" / f"{case['id']}.diff"
+        diff.parent.mkdir(exist_ok=True)
+        diff.write_text(
+            git(case["repo"], "log", "-p", f"{case['base']}..{case['head']}") or ""
+        )
         cmd = [
             a.replace("{out}", str(out))
-            for a in CANDIDATES[args.candidate](case["base"])
+            for a in CANDIDATES[args.candidate](case["base"], str(diff))
         ]
         r = subprocess.run(
             cmd,
