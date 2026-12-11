@@ -21,3 +21,7 @@ depends = ["lint", "test", "dry-run"]
 [tasks.deps]
 description = "Install dev tools and git hooks after cloning"
 run = ["mise install", "lefthook install"]
+
+[tasks."eval:review-replay"]
+description = "Replay past reviews that led to a fix through another reviewer: extract, run <candidate>, grade <candidate>, report"
+run = "uv run python -I evals/review-replay/replay.py"
