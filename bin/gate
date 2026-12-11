@@ -1,0 +1,75 @@
+#!/bin/bash
+# The merge gate, outside the branch's reach. What it runs and what it guards come from the repo's local git config,
+# which no commit can change:
+#   git config --local gate.command 'mise run check && mise run test'   required; run on the committed tree
+#   git config --local gate.protect 'mise.toml lefthook.yml .github'    pathspecs a branch may not edit unasked
+#   git config --local --bool gate.required true                        pre-push refuses main without a gate note
+#
+#   gate               run gate.command on HEAD; a pass puts a note on HEAD (refs/notes/gate)
+#   gate --passed SHA  exit 0 when SHA has a gate note
+#
+# A branch that changes a protected path since the last gated ancestor is refused unless GATE_EDIT names every such
+# path (space-separated) and a commit in the range carries a "Gate-Edit: <reason>" trailer. The note records it.
+set -euo pipefail
+
+if [ "${1:-}" = "--passed" ]; then
+  git notes --ref=gate show "${2:?gate --passed SHA}" >/dev/null 2>&1
+  exit
+fi
+
+command=$(git config --local gate.command || true)
+[ -n "$command" ] || {
+  echo "gate: no gate.command in this repo's local git config" >&2; exit 2
+}
+
+dirty() { [ -n "$(git ls-files -u)" ] || ! git diff --quiet HEAD -- || [ -n "$(git ls-files -o --exclude-standard)" ]; }
+if dirty; then
+  echo "gate: commit first (or remove untracked files): the gate stamps a commit, not a working tree" >&2
+  exit 1
+fi
+sha=$(git rev-parse HEAD)
+
+base=""
+gated=$(git notes --ref=gate list 2>/dev/null | awk '{print $2}' | sort)
+if [ -n "$gated" ]; then
+  base=$(git rev-list --first-parent HEAD | grep -Fx -f <(printf '%s\n' "$gated") | head -n 1 || true)
+fi
+edited=""
+protect=$(git config --local gate.protect || true)
+if [ -n "$protect" ]; then
+  read -ra specs <<<"$protect"
+  if [ -n "$base" ]; then
+    edited=$(git diff --name-only "$base" "$sha" -- "${specs[@]}")
+    range="$base..$sha"
+  else
+    edited=$(git ls-files -- "${specs[@]}")
+    range="$sha"
+  fi
+  if [ -n "$edited" ]; then
+    named=" ${GATE_EDIT:-} "
+    missing=""
+    while IFS= read -r path; do
+      case "$named" in *" $path "*) ;; *) missing="$missing $path" ;; esac
+    done <<<"$edited"
+    if [ -n "$missing" ]; then
+      echo "gate: this branch edits what the gate runs:$missing" >&2
+      echo "  if that is the point, name each path in GATE_EDIT and give the reason in a Gate-Edit: commit trailer" >&2
+      exit 1
+    fi
+    if ! grep -q . <<<"$(git log --format='%(trailers:key=Gate-Edit,valueonly)' "$range")"; then
+      echo "gate: GATE_EDIT names the edited gate paths, but no commit in the range has a Gate-Edit: <reason> trailer" >&2
+      exit 1
+    fi
+  fi
+fi
+
+bash -c "$command"
+
+if [ "$(git rev-parse HEAD)" != "$sha" ] || dirty; then
+  echo "gate: HEAD or the tree changed while the gate ran: run it again" >&2
+  exit 1
+fi
+note="$(date -u +%Y-%m-%dT%H:%M:%SZ) $command"
+[ -z "$edited" ] || note="$note; gate edited: $(printf '%s' "$edited" | tr '\n' ' ')"
+git notes --ref=gate add -f -m "$note" "$sha"
+echo "gate passed: $(git rev-parse --short "$sha")"

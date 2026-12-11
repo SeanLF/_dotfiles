@@ -24,6 +24,23 @@ elif [ -e "$GATE" ]; then
   echo "pre-push: $GATE exists but is not executable, so the review gate is not running." >&2
 fi
 
+if [ "$(git config --local --bool gate.required 2>/dev/null || echo false)" = "true" ]; then
+  default=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/main)
+  while read -r _local_ref local_sha remote_ref _remote_sha; do
+    [ "$remote_ref" = "refs/heads/${default#*/}" ] || continue
+    case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+    "${GATE_BIN:-$HOME/Developer/_dotfiles/bin/gate}" --passed "$local_sha" && continue
+    if [ -n "${GATE_UNGATED:-}" ]; then
+      echo "pre-push: pushing $(git rev-parse --short "$local_sha") without a gate pass: $GATE_UNGATED" >&2
+      continue
+    fi
+    echo "pre-push: $(git rev-parse --short "$local_sha") has not passed the gate (run it, or GATE_UNGATED=<reason>)" >&2
+    exit 1
+  done <<EOF
+$REFS
+EOF
+fi
+
 [ -f lefthook.yml ] || exit 0
 if [ "$(git config --local --bool hooks.lefthook 2>/dev/null || echo false)" != "true" ]; then
   echo "pre-push: lefthook.yml present but this repo is not trusted to run it." >&2
